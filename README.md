@@ -26,7 +26,8 @@
 | `第二章/04-httpx-pool/` | 第 2 章（2.4） | HTTPX 连接复用对照、等待与读取超时、响应提前关闭和漏关排查 | 已就绪 |
 | `第二章/05-task-group/` | 第 2 章（2.5） | 商品详情页串行与并发对照、评价超时、任务组取消、共享名额和整页超时 | 已就绪 |
 | [第二章/06-chat-concurrency/](第二章/06-chat-concurrency/README.md) | 第 2 章（2.6） | 第 2 章验收，回放 10 人同时提问的三轮实验，验证异步等待、共享名额和超时释放 | 已就绪 |
-| `第三章/` ～ `第八章/` | 第 3～8 章 | `AI Service Hub` 逐节可跑快照目录 | 随更创建 |
+| [第三章/01-ai-service-hub/](第三章/01-ai-service-hub/README.md) | 第 3 章（3.1） | AI Service Hub 平台参考实现与精简网关。接入客服、主备切换、核对账单和文档发布 | 已就绪 |
+| `第三章/` ～ `第八章/` | 3.2 起 | `AI Service Hub` 后续小节独立快照 | 随更创建 |
 | `ch01-modern-python/` | 第 1 章（1.1 兼容保留） | `1.1` 已发布图文对应的第 1 章早期汇总实验目录，详见 `ch01-modern-python/README.md` | 兼容保留 |
 | `my-python-demo/` | 第 1 章（1.1 兼容保留） | `1.1` 从零执行 `uv init --python 3.12` 初始化项目的最小演示模板 | 兼容保留 |
 
@@ -63,7 +64,8 @@
 - Python 版本：`Python 3.12+`（推荐使用 `uv` 自动安装并锁定版本）
 - 包与环境管理：`uv >= 0.5`（全仓库统一使用 `pyproject.toml` 与 `uv.lock`，不使用 `requirements.txt` 或全局 `pip install`）
 - 第 1～2 章实验：纯本地运行，零容器、零外部 API 费用
-- 第 3～8 章容器依赖：Docker Desktop / Docker Engine + Docker Compose（低内存开发配置下，PG + MySQL + Redis 常驻内存控制在 ~450MB 以内）
+- 第 3 章网关默认使用本地模拟模型，3.1 的精简网关无需容器或 API Key，平台版使用 Docker Compose。
+- 第 4 章起按需使用 Docker Desktop / Docker Engine + Docker Compose（低内存开发配置下，PG + MySQL + Redis 常驻内存设计目标约 450 MB 以内）。
 
 ### 克隆仓库
 
@@ -162,6 +164,12 @@ uv run my-python-demo
 
 进入 `第二章/05-task-group/`，按照[本节说明](第二章/05-task-group/README.md)运行 `uv run --locked python demo.py serial parallel`，看商品、库存和评价各在什么时候开始查。再用 `reviews`、`gather` 和 `group` 对比单项超时后页面还能展示什么、哪些任务仍在运行。
 
+### 运行 3.1 AI Service Hub 平台和网关
+
+从[平台接入说明](第三章/01-ai-service-hub/README.md)启动 Docker Compose，运行 `customer.py`，用业务编号查询模型切换、用量来源与实际结算。
+
+进入 `第三章/01-ai-service-hub/`，执行 `uv run --locked python demo.py`，按终端提示打开 `/console`。默认使用 `LLM_MODE=mock`，按[本节说明](第三章/01-ai-service-hub/README.md)调整两次等待，观察第一句话什么时候出现，再试试停止生成。
+
 ## 运行模式与安全约定
 
 - Mock 与 Real 双模式：课程服务代码统一抽象上游模型接口，默认使用 `LLM_MODE=mock` 在本地零 API 费用下确定性复现 TTFT 延迟、半途断连、`429`/`500` 故障注入与 `E17` 双租户检索验证；同时保留 `LLM_MODE=real` 供自选接入真实大模型接口对照。
@@ -177,4 +185,6 @@ uv run my-python-demo
 - 第 2 章 `2.2` 已就绪，包含 JavaScript 与 Python 对照、协程状态观察和执行顺序测试。
 - 第 2 章 `2.3` 已就绪，包含同步阻塞复现、两种修复方案、进程池选读实验和自动化测试。
 - 第 2 章 `2.4` 已就绪，包含 HTTPX 连接复用、连接池等待与响应清理实验和自动化测试。
-- 第 2 章 `2.5` 已就绪，包含并发查询、取消传播、排队超时与资源清理测试。后续内容随微信公众号「程序员Sunday」图文连载进度更新。
+- 第 2 章 `2.5` 已就绪，包含并发查询、取消传播、排队超时与资源清理测试。
+- 第 2 章 `2.6` 已就绪，包含 10 人并发提问的三轮实验和章末独立练习。
+- 第 3 章 `3.1` 已就绪，包含平台参考实现、独立客服接入、网关起点和隔离集成测试。后续内容随微信公众号「程序员Sunday」图文连载进度更新。
