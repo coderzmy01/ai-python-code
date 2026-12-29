@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ai-service-hub"
 version = "0.1.0"
-description = "第 3 章（3.1）从一个 AI 应用到企业级 AI 服务平台"
+description = "AI Service Hub · 第 3～8 章共用的企业 AI 服务平台"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115,<1",

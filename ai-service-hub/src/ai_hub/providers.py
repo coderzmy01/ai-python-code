@@ -52,7 +52,7 @@ class DeepSeekProvider:
         )
 
 
-# 上游响应只取本节需要的字段。只有角色或用量的事件没有新增正文。
+# 上游响应只取流式实验需要的字段。只有角色或用量的事件没有新增正文。
 class Delta(BaseModel):
     content: str | None = None
 
@@ -84,7 +84,7 @@ async def read_stream(
         response.raise_for_status()
         has_text = False
         async for line in response.aiter_lines():
-            # 保活注释和空行都不包含回答。本节两种上游每条数据各占一行。
+            # 保活注释和空行都不包含回答。实验中两种上游每条数据各占一行。
             if not line.startswith("data:"):
                 continue
             data = line.removeprefix("data:").strip()

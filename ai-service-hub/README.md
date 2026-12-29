@@ -1,6 +1,6 @@
 # AI Service Hub · 企业 AI 服务平台
 
-完整平台和轻量网关分开运行。下列命令从配套仓库的 `第三章/01-ai-service-hub/` 目录执行。
+第 3～8 章使用这一套完整项目。克隆配套代码仓库后执行 `cd ai-service-hub`，下面的命令都从这里运行。第一次先启动平台，后续章节按问题选择入口。已运行的服务可以继续用。
 
 | 要做的事 | 入口 | 需要什么 |
 | --- | --- | --- |
@@ -8,13 +8,33 @@
 | 关联一次任务的多笔模型调用 | [Agent 任务](http://127.0.0.1:8310/console#runs) | 本地模拟平台 |
 | 从客户投诉判断原因 | [故障工单](http://127.0.0.1:8310/console#incidents) | 内置隔离实验记录 |
 | 接入应用、查模型切换和账单、发布手册 | [平台控制台](http://127.0.0.1:8310/console) | Docker Compose，命令行客服另需 uv |
-| 观察等待和停止，作为 3.2 开发起点 | `uv run --locked python demo.py` | Python 3.12 和 uv，不依赖 Docker |
+| 选做流式实验，单独观察等待与停止 | `uv run --locked python demo.py` | Python 3.12 和 uv，不依赖 Docker |
 
-## 用 Docker 启动平台参考实现
+## 各章排查入口
+
+| 章节 | 业务问题 | 复查入口 |
+| --- | --- | --- |
+| 3 | 客服只点了一次，为什么有两次模型尝试？半句回复能算完成吗？ | 「调用记录」、`INC-001`、`INC-002`、`tests/test_platform.py` 的 `test_route_and_replay` 和 `test_abort_releases_only_slot` |
+| 4 | 甲乙两家问 E17，引用各自哪版手册？ | `/desk`、`POST /v1/retrieve`、`src/hub/knowledge.py`、[检索练习](challenges/retrieval.md) |
+| 5 | 客户端重发有没有多扣钱？ | 「用量与账单」、`src/hub/billing.py`、`test_shared_balance`、[账单翻页练习](challenges/paging.md) |
+| 6 | 应用被限流还是模型名额已满？缓存能否安全复用？ | `INC-006`、`src/hub/govern.py`、`test_singleflight_and_usage` |
+| 7 | 手册已上传，为什么还没切换？ | `INC-007`、`src/hub/jobs.py`、`tests/test_recovery.py` |
+| 8 | 多进程运行后，变更是否值得发布？ | `nginx.conf`、`src/hub/deploy.py`、`verify.py`、[主管试用练习](challenges/preview.md) |
+
+先按请求或业务编号查证，再看决定结果的代码。可以用现成用例验证，也可以让 AI 协助补充测试或修改实现。练习的目标是解释证据、复核改动、给出结论。平台的业务代码在 `src/hub/`。文末的流式实验从 `demo.py` 启动，平台也复用其中的启动辅助函数和 `src/ai_hub/` 里的事件格式与模拟回复。
+
+## 用 Docker 启动平台
+
+首次运行准备 Docker Compose。命令行客户端和隔离测试还需要 Python 3.12 与 uv。从旧目录迁移时，不要直接沿用旧路径下的虚拟环境。在新目录执行 `uv sync --locked` 重新准备依赖。Compose 项目名保持 `sunday-hub31`，下列启动命令会沿用已有数据卷。切换章节无需重建数据库。
 
 ```bash
 docker compose -f docker-compose.yml -f stack.yml build api
 docker compose -f docker-compose.yml -f stack.yml up -d --no-build --wait
+```
+
+3.1 从[控制台](http://127.0.0.1:8310/console)的「模型管理」查看 `smart-chat` 的并发上限。工作台是接入同一平台的应用。下列命令供 3.2 等章节单独验证调用方，每条都会在本地演示账本产生新的业务记录。默认命令行应用与工作台分别持有凭据。
+
+```bash
 uv run --locked python customer.py
 uv run --locked python customer.py --fault 500
 uv run --locked python customer.py --fault interrupt
@@ -246,25 +266,24 @@ uv run --locked python verify.py --browser
 
 本次升级后，在 `LLM_MODE=mock` 下用 `docker stats --no-stream` 采样一次，MySQL、PostgreSQL 和 Redis 分别为 193.2、57.28 和 20.14 MiB，合计约 271 MiB。售后工作台、API、模拟服务、Worker、Beat 和 Nginx 另占约 527 MiB。该数据为本机未压测时的单次采样，峰值需单独测量。
 
-## 第三章的网关起点
+## 选做实验，单独观察流式响应与停止
 
 打开验证台，请 AI 帮客服拟两句话。试着调慢第一句、拉长两句之间的间隔，再在第一句之后点停止。默认使用 `LLM_MODE=mock`，模型由本机模拟，无需 API Key、数据库、Docker 或前端构建工具。
 
 ### 启动
 
-准备 Python 3.12 和 uv。从配套代码仓库的根目录执行。
+准备 Python 3.12 和 uv。在当前项目目录执行。
 
 ```bash
-cd 第三章/01-ai-service-hub
 uv sync --locked
 uv run --locked python demo.py
 ```
 
-打开终端提示的 [验证台](http://127.0.0.1:8301/console)。默认端口为 8301，被占用时会自动换用空闲端口，以终端打印的完整地址为准。也可以在启动命令末尾加 `--port 8310`。保持终端运行，实验结束后按 Ctrl+C 同时关闭两个服务。
+打开终端提示的 [验证台](http://127.0.0.1:8301/console)。默认端口为 8301，被占用时会自动换用空闲端口，以终端打印的完整地址为准。平台的默认端口是 8310，两个服务的 `/console` 页面用途不同。保持终端运行，实验结束后按 Ctrl+C 同时关闭两个服务。
 
 如果以前设置过 `LLM_MODE`，先确认页面显示「本地模拟」。macOS 和 Linux 可用 `LLM_MODE=mock uv run --locked python demo.py` 显式指定。PowerShell 可先执行 `$env:LLM_MODE = "mock"` 再启动。
 
-### 复现正文里的四次提问
+### 四组对照
 
 保留输入框里的 E17 示例，选择「无故障」。每次结束后再调滑块。手机上「模拟设置」在计时图下方。
 
@@ -285,13 +304,13 @@ uv run --locked python demo.py
 
 - `demo.py` 在同一进程内启动两个本机 HTTP 服务。网关和模拟模型分开监听端口，HTTPX 客户端供网关请求共用。
 - `src/ai_hub/console.html` 是完整验证台。提交表单时发一次 `POST /v1/chat/completions`，`readReply()` 连续解码，收到完整事件就追加文字。
-- `src/ai_hub/app.py` 的 `chat()` 返回流式响应，`forward()` 从模型读取一段就转发一段。`src/ai_hub/chat.py` 约定本节的一条用户消息和单行 SSE 数据格式。
+- `src/ai_hub/app.py` 的 `chat()` 返回流式响应，`forward()` 从模型读取一段就转发一段。`src/ai_hub/chat.py` 约定实验使用的一条用户消息和单行 SSE 数据格式。
 - `src/ai_hub/providers.py` 定义流式调用协议 `LLMProvider`。本地模式下，`MockProvider` 把提问和本次模拟参数发到另一个端口的 `/generate`。
 - `src/ai_hub/mock.py` 里的两次等待分别由 `mock_ttft_ms` 和 `mock_chunk_ms` 控制。两句正文固定，改问题也不会改变回答。尚未接入企业手册或账户。
 
 ## 轻量网关的真实模型对照
 
-下列操作会把消息发送到 DeepSeek，可能产生费用。只在自己的电脑上运行，不要公开端口。先在启动进程可见的环境中安全设置 `DEEPSEEK_API_KEY`，不要把密钥写进代码、命令历史或项目文件。停止正在运行的模拟服务后，在本节目录执行。
+下列操作会把消息发送到 DeepSeek，可能产生费用。只在自己的电脑上运行，不要公开端口。先在启动进程可见的环境中安全设置 `DEEPSEEK_API_KEY`，不要把密钥写进代码、命令历史或项目文件。停止正在运行的模拟服务后，在项目目录执行。
 
 ```bash
 LLM_MODE=real uv run --locked python demo.py
@@ -299,11 +318,11 @@ LLM_MODE=real uv run --locked python demo.py
 
 Windows PowerShell 可先设 `$env:LLM_MODE = "real"`，再执行 `uv run --locked python demo.py`。实验结束后将模式改回 `mock`。真实模式隐藏模拟设置，页面会在发送前要求确认。仅使用无敏感内容的练习提问。
 
-本节按 2026-12-25 的 [DeepSeek 调用说明](https://api-docs.deepseek.com/)和[流式对话格式](https://api-docs.deepseek.com/api/create-chat-completion/)实现适配。自动化测试用 HTTPX 本地替身核对请求和流式解析，不会发起付费调用。
+轻量实验按 2026-12-25 的 [DeepSeek 调用说明](https://api-docs.deepseek.com/)和[流式对话格式](https://api-docs.deepseek.com/api/create-chat-completion/)实现适配。自动化测试用 HTTPX 本地替身核对请求和流式解析，不会发起付费调用。
 
 ## 验证
 
-在本节目录执行。
+在项目目录执行。
 
 ```bash
 uv run --locked ruff check .

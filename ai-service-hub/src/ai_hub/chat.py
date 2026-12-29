@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, StringConstraints
 
 
-# 本节只发一条用户消息。第 4 章再把历史对话带上。
+# 轻量实验只发一条用户消息，平台的会话记录见 src/hub/。
 class Message(BaseModel):
     role: Literal["user"]
     content: Annotated[
