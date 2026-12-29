@@ -177,7 +177,7 @@ def test_desk_integration(monkeypatch: pytest.MonkeyPatch) -> None:
             for tenant in ("a", "b"):
                 path = "/lab/documents/" + tenant + "?library=handbook"
                 doc = (await c.get(path, headers=admin)).json()
-                old = doc["versions"][1]["version"]
+                old = doc["versions"][-1]["version"]
                 params = {"version": doc["active"], "baseline": old}
                 answer = await c.get(
                     "/lab/quality/" + tenant, params=params, headers=admin

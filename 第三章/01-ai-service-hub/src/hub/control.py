@@ -17,7 +17,13 @@ Library = Tenant
 ScopeList = Annotated[str, Field(pattern=r"^[a-z0-9_-]{1,32}(,[a-z0-9_-]{1,32}){0,9}$")]
 
 
+class Limits(BaseModel):
+    month_limit: int | None = Field(default=None, ge=0, le=1000000000)
+    service_floor: int = Field(default=0, ge=0, le=100000000)
+
+
 class Policy(BaseModel):
+    priority: bool = False
     enabled: bool = True
     budget: int | None = Field(default=None, ge=0, le=1_000_000_000)
     rpm: int = Field(default=60, ge=1, le=5000)
@@ -42,6 +48,18 @@ class Confirmation(BaseModel):
 # 创建时返回明文一次，后续查询只显示状态。轮换后旧凭据立即失效。
 def install(admin: APIRouter, db: Stores) -> None:
     reporting.install(admin, db)
+
+    @admin.post("/limits/{tenant}")
+    async def limits(tenant: Tenant, body: Limits) -> Row:
+        async with db.bill.begin() as c:
+            await rows(
+                c,
+                """UPDATE quota_accounts SET month_limit=:month_limit,
+              service_floor=:service_floor WHERE tenant=:t""",
+                t=tenant,
+                **body.model_dump(),
+            )
+        return {"tenant": tenant}
 
     @admin.post("/tenants/{tenant}")
     async def tenant_create(
@@ -101,7 +119,7 @@ def install(admin: APIRouter, db: Stores) -> None:
                 raise HTTPException(404, "未找到应用")
             await rows(
                 c,
-                """UPDATE api_keys SET budget=:budget,rpm=:rpm,
+                """UPDATE api_keys SET priority=:priority,budget=:budget,rpm=:rpm,
                 tpm=:tpm,enabled=:enabled,can_read=:can_read,routes=:routes,
                 libraries=:libraries,require_member=:require_member
                 WHERE app=:a AND tenant=:t""",

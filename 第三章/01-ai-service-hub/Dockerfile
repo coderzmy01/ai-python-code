@@ -2,7 +2,7 @@ FROM python:3.12-slim AS builder
 WORKDIR /opt/course
 RUN pip install --no-cache-dir uv==0.13.15
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-dev --no-install-project
+RUN uv sync --locked --group deploy --no-dev --no-install-project
 
 FROM python:3.12-slim
 WORKDIR /opt/course

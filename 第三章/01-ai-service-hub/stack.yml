@@ -24,10 +24,12 @@ services:
   api:
     <<: *runtime
     build: .
+    stop_grace_period: 140s
     volumes: ["./samples:/opt/course/samples:ro"]
     command: ["/opt/course/.venv/bin/python","showcase.py","--external-worker"]
     environment:
       <<: *env
+      HUB_WORKERS: ${HUB_WORKERS:-0}
       HUB_MOCK_ORIGIN: http://provider:8310
     depends_on:
       provider: {condition: service_healthy}

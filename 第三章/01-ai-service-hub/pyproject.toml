@@ -27,6 +27,10 @@ dependencies = [
 ]
 
 [dependency-groups]
+deploy = [
+    "gunicorn>=23,<27",
+    "uvicorn-worker>=0.3,<1",
+]
 dev = [
     "pytest>=8.3",
     "pyright>=1.1.390",
@@ -47,7 +51,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [tool.pyright]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
-include = ["verify.py", "demo.py", "showcase.py", "customer.py", "src", "tests"]
+include = ["challenges/start.py", "verify.py", "demo.py", "showcase.py", "customer.py", "src", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

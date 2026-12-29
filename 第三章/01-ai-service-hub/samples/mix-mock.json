@@ -1,0 +1,335 @@
+{
+  "mode": "mock",
+  "created": "2026-12-29T01:47:36.711150+00:00",
+  "concurrent": 8,
+  "groups": [
+    {
+      "title": "完全相同",
+      "n": 8,
+      "attempts": 1,
+      "hits": 7,
+      "cost": 32,
+      "p50": 627.5,
+      "records": [
+        {
+          "rid": "1fa14e5f3e8c47128e6c6484c267542a",
+          "company": "a",
+          "version": 4,
+          "ms": 665,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        },
+        {
+          "rid": "1afa4376bcfd493a8a832c7c3438643f",
+          "company": "a",
+          "version": 4,
+          "ms": 564,
+          "cost": 32,
+          "attempts": 1,
+          "cached": false
+        },
+        {
+          "rid": "c19abbd1d4a840baa52a3889123592c1",
+          "company": "a",
+          "version": 4,
+          "ms": 617,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        },
+        {
+          "rid": "dbe07c260c3745bbb0cb7551b412c778",
+          "company": "a",
+          "version": 4,
+          "ms": 635,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        },
+        {
+          "rid": "54b480ce97eb4994805ccfa54dd1fd11",
+          "company": "a",
+          "version": 4,
+          "ms": 614,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        },
+        {
+          "rid": "6c6288a7c40d432d99a34c14551a3bb1",
+          "company": "a",
+          "version": 4,
+          "ms": 641,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        },
+        {
+          "rid": "6e9dd54e4a5d41a1b775a6e5d21e2a92",
+          "company": "a",
+          "version": 4,
+          "ms": 632,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        },
+        {
+          "rid": "becd9a3758474eff9b73b7363a0b1804",
+          "company": "a",
+          "version": 4,
+          "ms": 623,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        }
+      ]
+    },
+    {
+      "title": "四种问题",
+      "n": 8,
+      "attempts": 4,
+      "hits": 4,
+      "cost": 128,
+      "p50": 472.0,
+      "records": [
+        {
+          "rid": "c0583825012040f1b48ac096b53f785e",
+          "company": "a",
+          "version": 4,
+          "ms": 426,
+          "cost": 32,
+          "attempts": 1,
+          "cached": false
+        },
+        {
+          "rid": "b8ca8a5da0ea432ab32e80f02619d3e3",
+          "company": "a",
+          "version": 4,
+          "ms": 763,
+          "cost": 32,
+          "attempts": 1,
+          "cached": false
+        },
+        {
+          "rid": "c1ba4b3542694d9baab270e497b7a0ac",
+          "company": "a",
+          "version": 4,
+          "ms": 421,
+          "cost": 32,
+          "attempts": 1,
+          "cached": false
+        },
+        {
+          "rid": "2c7f24a5a75f48669a411e57b6800be9",
+          "company": "a",
+          "version": 4,
+          "ms": 472,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        },
+        {
+          "rid": "1b93b009fceb4cd29ab4ecedc2923a5d",
+          "company": "a",
+          "version": 4,
+          "ms": 472,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        },
+        {
+          "rid": "94e99b3865ad42d6b1d7ae4277e65bd0",
+          "company": "a",
+          "version": 4,
+          "ms": 823,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        },
+        {
+          "rid": "63eeb04d15df4d81a4d76f4e5a531497",
+          "company": "a",
+          "version": 4,
+          "ms": 476,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        },
+        {
+          "rid": "dc0d8ebe52f24356add765b806c95a3d",
+          "company": "a",
+          "version": 4,
+          "ms": 409,
+          "cost": 32,
+          "attempts": 1,
+          "cached": false
+        }
+      ]
+    },
+    {
+      "title": "全部不同",
+      "n": 8,
+      "attempts": 8,
+      "hits": 0,
+      "cost": 256,
+      "p50": 800.0,
+      "records": [
+        {
+          "rid": "a32edd9e4c3e43fba4c16450347b087a",
+          "company": "a",
+          "version": 4,
+          "ms": 398,
+          "cost": 32,
+          "attempts": 1,
+          "cached": false
+        },
+        {
+          "rid": "4966715494bd4f6dab5d55ed5fdfcc6e",
+          "company": "a",
+          "version": 4,
+          "ms": 800,
+          "cost": 32,
+          "attempts": 1,
+          "cached": false
+        },
+        {
+          "rid": "621379387c27455892a37b5038df4a53",
+          "company": "a",
+          "version": 4,
+          "ms": 397,
+          "cost": 32,
+          "attempts": 1,
+          "cached": false
+        },
+        {
+          "rid": "88d288e7cca74f2a969db95fcc552d47",
+          "company": "a",
+          "version": 4,
+          "ms": 800,
+          "cost": 32,
+          "attempts": 1,
+          "cached": false
+        },
+        {
+          "rid": "570feffa0232443fbc207ba502ff185f",
+          "company": "a",
+          "version": 4,
+          "ms": 1163,
+          "cost": 32,
+          "attempts": 1,
+          "cached": false
+        },
+        {
+          "rid": "2aa9d474c2b748f8ba70c5ebaaa5f8c1",
+          "company": "a",
+          "version": 4,
+          "ms": 386,
+          "cost": 32,
+          "attempts": 1,
+          "cached": false
+        },
+        {
+          "rid": "29e5a6b513f04390953b3ef2ccfb6565",
+          "company": "a",
+          "version": 4,
+          "ms": 803,
+          "cost": 32,
+          "attempts": 1,
+          "cached": false
+        },
+        {
+          "rid": "d2ad2b148c2246c0b1f0ca5e52b99930",
+          "company": "a",
+          "version": 4,
+          "ms": 1162,
+          "cost": 32,
+          "attempts": 1,
+          "cached": false
+        }
+      ]
+    },
+    {
+      "title": "同问跨企业",
+      "n": 8,
+      "attempts": 2,
+      "hits": 6,
+      "cost": 64,
+      "p50": 404.5,
+      "records": [
+        {
+          "rid": "5c56b375f9d940bca715dcfa29cf0e07",
+          "company": "a",
+          "version": 4,
+          "ms": 379,
+          "cost": 32,
+          "attempts": 1,
+          "cached": false
+        },
+        {
+          "rid": "b05cdd3b6e554f71a82928658ed374af",
+          "company": "b",
+          "version": 6,
+          "ms": 382,
+          "cost": 32,
+          "attempts": 1,
+          "cached": false
+        },
+        {
+          "rid": "9abfd9739ad046879b92d561969980dc",
+          "company": "a",
+          "version": 4,
+          "ms": 391,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        },
+        {
+          "rid": "03d7e675ab624546bd73c61f8f1d5a3f",
+          "company": "b",
+          "version": 6,
+          "ms": 419,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        },
+        {
+          "rid": "593f7e7eff9d4ac284f17d6ed8390916",
+          "company": "a",
+          "version": 4,
+          "ms": 391,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        },
+        {
+          "rid": "29904a20c544462db65ea2964529c179",
+          "company": "b",
+          "version": 6,
+          "ms": 418,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        },
+        {
+          "rid": "f737242b0d2c4d459ddadd24aaca9f58",
+          "company": "a",
+          "version": 4,
+          "ms": 418,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        },
+        {
+          "rid": "b99413a4dd0f4706bf90227007038549",
+          "company": "b",
+          "version": 6,
+          "ms": 421,
+          "cost": 0,
+          "attempts": 0,
+          "cached": true
+        }
+      ]
+    }
+  ]
+}

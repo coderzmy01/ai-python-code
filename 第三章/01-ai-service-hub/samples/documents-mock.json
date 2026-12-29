@@ -1,0 +1,32 @@
+{
+  "mode": "mock",
+  "created": "2026-12-29T01:47:39.433453+00:00",
+  "workers": 2,
+  "queue": "doc_ingest",
+  "results": {
+    "7": {
+      "lines": 900,
+      "submit_ms": 139,
+      "sent_ms": 0,
+      "first_progress_ms": 299,
+      "ready_ms": 1661,
+      "deliveries": 1
+    },
+    "8": {
+      "lines": 700,
+      "submit_ms": 11,
+      "sent_ms": 139,
+      "first_progress_ms": 461,
+      "ready_ms": 1522,
+      "deliveries": 1
+    },
+    "9": {
+      "lines": 1,
+      "submit_ms": 139,
+      "sent_ms": 151,
+      "first_progress_ms": 1510,
+      "ready_ms": 2567,
+      "deliveries": 1
+    }
+  }
+}

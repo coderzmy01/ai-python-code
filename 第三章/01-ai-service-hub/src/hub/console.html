@@ -701,7 +701,7 @@ header {
 @media(max-width:760px) {
   nav {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2px
   }
 
@@ -709,7 +709,7 @@ header {
     padding: 6px 0;
     justify-content: center;
     margin: 0;
-    font-size: 13px
+    font-size: 12px
   }
 
   nav svg {
@@ -788,6 +788,18 @@ header {
     font-size: 12px
   }
 }
+aside{overflow:auto}
+.metric:has(> div:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){
+ .metric:has(> div:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}
+ .metric div:nth-child(3){border:0}
+ nav button{font-size:11.5px}
+}
+.runId{overflow-wrap:anywhere}
+.clue{padding:12px 0;border-top:1px solid #e4ebef}
+.clue td:last-child{white-space:normal;overflow-wrap:anywhere}
+.clue summary{color:#126864;font-weight:600;cursor:pointer}
+#notes{min-height:78px}
 </style></head>
 <body>
 <aside><div class="logo"><svg viewBox="0 0 32 32" style="stroke:#6ef4c7;stroke-width:2.8"><path d="M16 3 29 10 16 17 3 10Z M3 16l13 7 13-7M3 22l13 7 13-7"/></svg>AI Service Hub</div>
@@ -824,12 +836,12 @@ header {
 <script>
 const $ = id => document.getElementById(id),
   esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const names = ['数据概览', '在线体验', '模型管理', '企业与应用', '知识库', '用量与账单', '调用记录', '实验中心'];
+const names = ['数据概览', '在线体验', '模型管理', '企业与应用', '知识库', '用量与账单', '调用记录', '实验中心','Agent 任务','故障工单'];
 const icons = ['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z', 'M4 4h16v13H9l-5 4ZM8 9h8M8 13h5',
   'M12 2 22 8v9l-10 5-10-5V8zM2 8l10 5 10-5M12 13v9',
   'M4 21V4h10v17M14 10h6v11M2 21h20M8 8h2M8 12h2M8 16h2',
   'M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 0-4-2-9 0ZM12 6v14', 'M3 5h18v15H3ZM3 10h18M7 15h4',
-  'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3', 'M8 3h8M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8'
+  'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3', 'M8 3h8M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8', 'M4 6h6v5H4zM14 13h6v5h-6zM7 11v5h7M14 6h6M17 3v6', 'M3 4h18v16H3zM7 9h10M7 14h6'
 ];
 const bills = {
   processing: '处理中',
@@ -849,13 +861,15 @@ const reasons = {
   upstream_error: '上游中断'
 };
 const creds = {
+  'agent-a':'demo-agent-a',
   'aftercare-a': 'demo-aftercare-a',
   'aftercare-b': 'demo-aftercare-b',
   support: 'demo-support',
   sales: 'demo-sales',
   service: 'demo-service',
   trainer: 'demo-trainer',
-  trainer2: 'demo-trainer2'
+  trainer2: 'demo-trainer2',
+  trainer3: 'demo-trainer3'
 };
 const demoKeys = {
   ...creds
@@ -884,7 +898,7 @@ const button = (label, cmd) => '<button data-cmd="' + esc(cmd) + '">' + esc(labe
 const live = '__MODE__' === 'real',
   initial = '__CONSOLE__';
 let admin = initial,
-  page = 1,
+  cursors = {}, page = 1,
   days = 30,
   filter = '',
   library = 'manual',
@@ -1008,13 +1022,17 @@ function records(list) {
 async function load(choice = $('app').value) {
   const params = new URLSearchParams({
     days,
-    page,
+    page,before:page===1?0:cursors[page]||0,
     state: filter,
     app: choice
   });
   data = await call('/lab/overview?' + params);
-  if (!choice && data.apps.length) return load(data.apps.find(a => a.app === 'support')?.app || data.apps[0]
-    .app);
+  if (!choice && data.apps.length) {
+    const first = data.apps.find(a => a.app === (tab===8?'agent-a':'aftercare-a')) || data.apps[0];
+    library = first.libraries.split(',')[0] || 'manual';
+    $('knowledge').checked = first.app === 'aftercare-a';
+    return load(first.app);
+  }
   $('app').innerHTML = options(data.apps.map(a => [a.app, a.company + ' · ' + a.title]), choice);
   app = data.apps.find(a => a.app === choice);
   if (!app) {
@@ -1072,7 +1090,10 @@ function management() {
   ], data.apps.filter(x => x.tenant === company).map(a => [esc(a.title), esc(a.app), pill(a.enabled ?
     '启用' : '停用', !a.enabled), a.can_read ? esc(a.libraries) : '无权限', esc(a.expires?.slice(0, 10) ||
     '长期'), button('管理', 'switch/' + a.app)]))) + html;
-  if (app && app.tenant === company) html += card(app.title + ' · 访问策略', actions(check('enabled', '启用应用', app
+  const team=teams.find(t=>t.tenant===company);
+  html+=card('企业共享额度',actions(field('monthly','月预算 · 留空不限',team.month_limit??'','number')+field('floor','优先应用保留积分',team.service_floor,'number')+button('保存预算','limits'))+
+    '<small>按 UTC 自然月统计预留日。已扣和未解冻部分同时占用预算。普通应用不得动用剩余预算和余额中的保留部分。</small>');
+  if (app && app.tenant === company) html += card(app.title + ' · 访问策略', actions(check('priority','优先应用',app.priority)+check('enabled', '启用应用', app
       .enabled) + check('read', '可读知识库', app.can_read) + check('require', '强制成员凭据', app.require_member)) +
     actions(field('budget', '累计预算 · 留空不限', app.budget ?? '', 'number') + field('rpm', 'RPM', app.rpm,
       'number') + field('tpm', 'TPM', app.tpm, 'number')) +
@@ -1223,6 +1244,8 @@ async function compareBook() {
   }
 }
 async function openConsole() {
+  if(location.hash==='#runs')tab=8;
+  if(location.hash==='#incidents')tab=9;
   await refresh();
   const rid = new URLSearchParams(location.search).get('rid');
   if (rid) await record(rid, true);
@@ -1235,7 +1258,7 @@ function docsView() {
     '<section id="quality"></section>' + card('检索调试', actions(field('query', '问题', 'E17 和 E26 怎么处理？') +
       button('查询', 'retrieve') + button(
         '运行 5 个用例', 'evaluate')) + '<div id="hits"></div>') +
-    card('导入新版本',
+    card('导入新版本', button('载入已发布全文', 'copyCurrent') + '<p class="sub">请在原有全文上编辑。提交后可指定试用人员，普通客服继续使用已发布版。</p>' +
       '<input id="file" type="file" accept=".txt,.md,.pdf,.docx"><p class="sub">最多 4 MB、4 万字。先预览切片，确认后提交编辑框中的全文。</p><textarea id="manual" aria-label="资料全文">E17 请先登记序列号，再核对购买凭证。</textarea><div id="parts"></div>' +
       actions((live ? '' : check('broken', '模拟向量化失败', false)) + button('提交新版本', 'upload'))) +
     '<section id="versions"></section>'
@@ -1261,7 +1284,7 @@ async function evaluate() {
       ['E17', ['e17']],
       ['E17 和 E26 各怎么处理？', ['e17', 'e26']],
       ['E99', []],
-      ['保修期多久？', []],
+      ['保修期多久？', library==='handbook'?['保修']:[]],
       ['出差的住宿费怎么报销？', []]
     ]) {
     const s = await queryDoc(question, false),
@@ -1272,6 +1295,14 @@ async function evaluate() {
   $('hits').innerHTML = '<p>按内置售后手册的预期对照当前版本</p>' + table(['问题', '预期', '命中段数', '结果'], results)
 }
 
+async function mixReport() {
+  if(live||data.team) return '';
+  const mix=await call('/lab/health/mix');
+  if(!mix.groups)return '';
+  return card('问题分布与企业隔离',table(['本轮问题','操作','模型尝试','缓存命中','积分','P50'],mix.groups.map(g=>[
+     esc(g.title),g.n,g.attempts,g.hits,g.cost,g.p50+' ms']))+
+     '<small>每组 8 笔独立业务，问题从冷缓存开始。跨企业同时检查双方引用。使用 <code>uv run --locked python verify.py --deploy</code> 重跑。</small>');
+}
 async function comparisonReport() {
   if (live || data.team) return '';
   const sample = await call('/lab/health/comparison');
@@ -1291,6 +1322,97 @@ async function comparisonReport() {
     '<p class="sub">等待模型名额和等待同一问题的缓存结果是两个阶段。此实验只比较相同问题下的调用次数和响应时间。</p>' + run)
 }
 
+let activeCase='';
+const solvedCases=new Set();
+function evidence(panel) {
+  const labels={request_id:'入站编号',outcome:'受理结果',status:'状态',created:'时间 UTC',
+    first_ms:'模型首段 ms',model:'模型',provider:'供应商',result:'结果',delivered:'已送达',
+    active:'已发布',preview:'试用中',readers:'名单',occurred:'产生时间',delivered_at:'送达时间',
+    progress:'进度',version:'版本',error:'最近错误',deliveries:'派发次数',summary:'文档摘要'};
+  const groups=Array.isArray(panel)?panel:[panel];
+  return groups.map(row=>table(['字段','取值'],Object.entries(row).filter(([k,v])=>v!=='').map(([k,v])=>[
+    esc(labels[k]||k),'<code>'+esc(v==null?'—':Array.isArray(v)?v.join('、'):v)+'</code>']))).join('');
+}
+async function incidentView() {
+  if(data.team || live) return card('练习环境','工单仅在本地模拟环境的平台管理员视图开放。');
+  const d=await call('/lab/health/incidents');
+  const hint='<small>隔离环境记录 · 不读写当前账本。使用 <code>uv run --locked python verify.py --incidents</code> 重新采集。</small>';
+  if(!d.cases) return card('等待采集',hint);
+  const item=d.cases.find(x=>x.code===activeCase);
+  if(!item) return card('客服与运营反馈　'+solvedCases.size+' / '+d.cases.length,
+    '<p class="sub">先选一张工单，查阅相关记录，再提交判断。进度仅保留在本页。</p>'+
+    d.cases.map(x=>'<div class="line spread"><div><small>'+esc(x.code)+'</small><br>'+esc(x.title)+'</div>'+
+    button(solvedCases.has(x.code)?'已解决 · 复查':'开始排查','incident/'+x.code)+'</div>').join('')+
+    '<p>'+esc(new Date(d.created).toLocaleString('zh-CN'))+'　'+hint+'</p>');
+  return card(item.code+'　'+item.title,actions(button('返回列表','incident')+button('重新排查','incident/'+item.code))+
+    '<p class="sub">选择证据，核对记录。每项数据来自同一次隔离演练。</p>'+
+    Object.entries(item.panels).map(([name,value])=>'<details class="clue"><summary>'+esc(name)+'</summary>'+evidence(value)+'</details>').join(''))+
+    card('你的判断','<textarea id="notes" placeholder="先记下排除其他原因的依据，例如业务编号、实际结算笔数或主要耗时。"></textarea>'+
+    item.choices.map((s,i)=>'<div class="line"><label><input name="answer" type="radio" value="'+i+'"> '+esc(s)+'</label></div>').join('')+
+    actions(button('核对判断','judge/'+item.code)+button('复制排查记录','copyCase'))+
+    '<p role="status" id="judgement"></p><small>只核对所选原因。排查笔记保留在当前工单，离开前可复制。</small>');
+}
+async function judge(id){
+  const a=document.querySelector('[name=answer]:checked');
+  if(!a) throw Error('请先选一个原因');
+  const result=await call('/lab/health/incidents?code='+q(id)+'&choice='+a.value);
+  if(id!==activeCase || !$('judgement'))return;
+  if(result.correct) solvedCases.add(id);
+  $('judgement').textContent=result.correct?'判断正确。'+result.reason:'还不能解释所有记录，换一项证据再看看。';
+}
+
+let focusedRun='', tracking='', lastReply=null;
+const runState = {running:'进行中',completed:'已完成',cancelled:'已取消',failed:'未完成'};
+async function runView() {
+  const info = await call('/lab/runs/'+app.tenant+'?run_id='+q(focusedRun));
+  const d=info.detail;
+  let h = '';
+  if (!live && !data.team && app.tenant==='a') {
+    h=card('周女士 · #1028　保修与报修',
+      '<p>我上个月买的洗衣机出现 E17，还在保修期吗？如何登记维修？</p>'+
+      '<p class="sub">甲企业的售后 Agent 先识别诉求，再查模拟订单和已发布手册，核对保修条件，最后起草回复。每次调用单独预留和结算。</p>'+
+      actions('<label>任务预算 <select id="runBudget"><option value="512">512 积分</option><option value="256">256 积分</option></select></label>'+
+      check('breakRun','最后一步中断',false)+(tracking?'正在执行…':button('运行售后 Agent','startRun')))+
+      '<small>使用甲企业共享额度。取消会阻止后续调用，在途用量按回执核对。</small>');
+  }
+  if(d) {
+    const work=d.steps.map(s=>[esc(s.step),s.version?'v'+s.version:'—',s.attempts,
+      s.ms==null?'—':s.ms+' ms',s.tokens??'待核对',s.cost,pill(bills[s.state],s.state!=='settled'),button('查账','show/'+s.rid)]);
+    const output=lastReply?.id===d.run_id?lastReply.reply:null;
+    h+=card(d.title,
+      pill(runState[d.status],d.status!=='completed')+'　<small class="runId">'+esc(d.app)+'　'+esc(d.run_id)+'</small>'+
+      metric([['结算 / 预算 · 积分',d.cost+' / '+d.budget],['仍在冻结 · 积分',d.held],['已知 Token / 上限',d.used+' / '+d.token_limit],['操作数 / 上限',d.steps.length+' / '+d.call_limit]])+
+      table(['调用步骤','手册','尝试','耗时','Token','积分','状态',''],work)+
+      (d.status==='running' && d.app==='agent-a' && !live && !data.team ? actions(button('取消后续步骤','cancelRun/'+d.run_id)):'')+
+      (d.reason?'<p>'+esc(d.reason)+'</p>':'')+
+      (output?'<div class="answer">'+esc(output)+'</div>':'')+
+      '<p class="sub">查订单和独立检索不计入对话积分。历史回复可在最后一笔调用的详情中查看。</p>');
+  }
+  return h+card('本企业最近任务',info.recent.length?table(['发起时间 UTC','任务','应用','状态',''],info.recent.map(r=>[
+    esc(r.created.replace('T',' ').slice(0,19)),esc(r.title),esc(r.app),runState[r.status],button('查看','runDetail/'+r.run_id)])):'暂无任务');
+}
+async function startRun() {
+  if(tracking) return;
+  const fault=$('breakRun').checked;
+  const {run_id:id}=await call('/desk/agent/start?budget='+val('runBudget'),{});
+  focusedRun=tracking=id;
+  const paint=async()=>{
+    if(tab!==8||app.tenant!=='a'||focusedRun!==id)return;
+    const html=await runView();
+    if(tracking===id && tab===8 && app.tenant==='a' && focusedRun===id) $('other').innerHTML=html;
+  };
+  let timer;
+  try{
+    await paint();
+    timer=setInterval(()=>paint().catch(notice),800);
+    const r=await call('/desk/agent/'+id+'/execute?interrupt='+fault,{});
+    lastReply={id,reply:r.reply};
+  }finally{
+    clearInterval(timer); tracking='';
+    if(tab===8 && app.tenant==='a') await refresh();
+  }
+}
+
 async function experiments() {
   if (live) return card('真实模式', '已关闭故障注入。请在独立模拟环境运行实验。');
   const d = data.team ? {} : await call('/lab/health/drills');
@@ -1308,7 +1430,7 @@ async function experiments() {
       ][i] + button('设置条件', 'fault/' + f) + '</div>').join('')) +
     card('并发与任务', '<small>下列操作使用当前应用，记录会保留在演示账本。</small>' + actions(button('同时发送三次相同提问', 'race') + button(
       '模拟知识处理失败', 'docfault') + button('恢复正常条件', 'reset')) + '<p id="raceResult"></p>') +
-    await comparisonReport() + card('隔离故障演练', report +
+    await comparisonReport() + await mixReport() + card('隔离故障演练', report +
       '<p>在项目目录执行 <code>uv run --locked python verify.py --drills</code>，使用独立容器复现进程退出、缓存中断和审计恢复。结束后清理临时环境。</p>'
     )
 }
@@ -1356,7 +1478,9 @@ async function render() {
       ['', '全部'], ...Object.entries(bills)
     ], filter) + '</select></label>') + records(list) + actions((page > 1 ? button('上一页', 'back') :
       '') + ' 第 ' + page + ' 页 ' + (data.more ? button('下一页', 'next') : '')))
-  } else h = await experiments();
+  } else if(tab===8) h=await runView();
+  else if(tab===9) h=await incidentView();
+  else h = await experiments();
   $('other').innerHTML = h;
   $('history').innerHTML = recent;
   if (tab === 4) await docs()
@@ -1385,7 +1509,7 @@ function validateLib(name) {
   return name
 }
 async function selectApp(id) {
-  clearChat();
+  clearChat(); focusedRun='';
   filter = '';
   page = 1;
   company = '';
@@ -1399,6 +1523,10 @@ async function docs() {
   const company = app.tenant,
     doc = await call(docPath());
   if (tab !== 4 || company !== app.tenant) return;
+  const picked = [...document.querySelectorAll('[name=reader]:checked')].map(el=>el.value);
+  const readers = picked.length ? picked : doc.readers || [];
+  const reviewerList = doc.reviewers.map(u=>'<label><input type="checkbox" name="reader" value="'+esc(u.id)+'" '+(readers.includes(u.id)?'checked':'')+'> '+esc(u.title)+'</label>').join('');
+  const audience = '<div class="actions"><strong>试用范围</strong>'+(reviewerList || '暂无获授权的培训主管')+'</div>';
   if (!live && library === 'handbook' && ['a', 'b'].includes(company) && $('quality') && !$('comparison')
     ?.hasChildNodes()) $('quality').innerHTML = qualityPanel(doc);
   const status = {
@@ -1408,11 +1536,11 @@ async function docs() {
   };
   $('versions').innerHTML = '<h2>' + (doc.active ? '已发布 v' + doc.active : '尚未发布') + (doc.preview ?
       '　主管试用 v' + doc.preview : '') +
-    '</h2>' + doc.versions.map(v => {
+    '</h2>' + audience + (doc.preview ? actions(button('撤回试用','withdraw/'+doc.preview)) : '') + doc.versions.map(v => {
       let actions = '';
       if (v.status === 'failed') actions = button('修复并重放', 'replay/' + v.version);
       if (v.status === 'ready' && v.version > doc.active && v.version >= doc.preview) {
-        actions = button('主管试用', 'preview/' + v.version);
+        if(reviewerList) actions = button('按名单试用', 'preview/' + v.version);
         actions += button('全量发布', 'publish/' + v.version)
       }
       return '<div class="line"><b>v' + v.version + ' · ' + status[v.status] + ' ' + v.progress +
@@ -1543,9 +1671,25 @@ async function action(cmd, element) {
   const [kind, id] = cmd.split('/');
   if (kind === 'tab') {
     tab = Number(id);
+    if(tab!==9)activeCase='';
+    if(tab===8 && app?.tenant==='a' && data.apps.some(a=>a.app==='agent-a')) { $('app').value='agent-a'; library='handbook'; clearChat(); }
+    window.history.replaceState(null,'',location.pathname+(tab===9?'#incidents':tab===8?'#runs':''));
     page = 1;
     filter = '';
     await refresh()
+  }
+  if(kind==='incident'){activeCase=id||''; await render()}
+  if(kind==='judge') await judge(id);
+  if(kind==='copyCase'){
+    await navigator.clipboard.writeText(activeCase+' '+$('other').querySelector('h2').textContent+'\n'+val('notes')+'\n'+$('judgement').textContent);
+    toast('已复制笔记')
+  }
+  if (kind==='startRun') await startRun();
+  if (kind==='runDetail') {focusedRun=id;await render()}
+  if (kind==='cancelRun') {await call('/desk/agent/'+id+'/cancel',{});await render()}
+  if (kind==='limits') {
+    await call('/lab/limits/'+company,{month_limit:val('monthly')?+val('monthly'):null,service_floor:+val('floor')});
+    await refresh();toast('企业预算已更新');
   }
   if (kind === 'fault') {
     tab = 1;
@@ -1572,7 +1716,7 @@ async function action(cmd, element) {
   if (kind === 'switch') await selectApp(id);
   if (kind === 'policy') {
     const policy = {
-      enabled: $('enabled').checked,
+      enabled: $('enabled').checked,priority:$('priority').checked,
       require_member: $('require').checked,
       can_read: $('read').checked,
       budget: val('budget') ? +val('budget') : null,
@@ -1658,6 +1802,12 @@ async function action(cmd, element) {
     await refresh();
     toast('已完成核对')
   }
+  if(kind === 'copyCurrent') {
+    const d = await call(docPath());
+    if(!d.current) throw Error('尚无已发布版本');
+    $('manual').value = d.current;
+    $('file').value=''; $('parts').textContent='已载入 v'+d.active;
+  }
   if (kind === 'openLib') {
     library = validateLib(val('lib'));
     $('library').value = library;
@@ -1687,12 +1837,14 @@ async function action(cmd, element) {
     if ($('broken')) $('broken').checked = false;
     await docs()
   }
-  if (['replay', 'preview', 'publish'].includes(kind)) {
+  if (['replay', 'preview', 'publish','withdraw'].includes(kind)) {
     if (kind === 'publish' && !confirm('该版本将对所有获授权的用户生效，确认发布吗？')) return;
-    await call(docPath('/' + id + '/' + kind), {});
+    const readers=[...document.querySelectorAll('[name=reader]:checked')].map(el=>el.value);
+    await call(docPath('/' + id + '/' + kind), kind==='preview'?{readers}:{});
     await docs()
   }
   if (kind === 'back' || kind === 'next') {
+    if(kind==='next') cursors[page+1]=data.next_cursor;
     page += kind === 'next' ? 1 : -1;
     await refresh()
   }
@@ -1810,6 +1962,12 @@ if (live) {
   $('env').textContent = '真实服务 · 调用可能产生费用';
   for (const k of Object.keys(creds)) delete creds[k]
 }
+window.addEventListener('hashchange',()=>{
+  if(!admin)return;
+  activeCase='';focusedRun='';
+  tab=location.hash==='#incidents'?9:location.hash==='#runs'?8:1;
+  refresh().catch(notice);
+});
 if (!admin) login();
 else openConsole().catch(notice);
 </script>

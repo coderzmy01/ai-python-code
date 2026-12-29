@@ -74,6 +74,11 @@ async def main() -> None:
         return
     if os.getenv("LLM_MODE", "mock") not in ("mock", "real"):
         parser.error("LLM_MODE 仅支持 mock 或 real")
+    if args.external_worker and int(os.getenv("HUB_WORKERS", "0")):
+        from hub.deploy import launch
+
+        await launch(int(os.environ["HUB_WORKERS"]))
+        return
     async with platform_server(args.port) as url:
         mode = os.getenv("LLM_MODE", "mock")
         print(f"LLM_MODE={mode} · 平台控制台 {url}/console", flush=True)

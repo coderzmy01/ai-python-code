@@ -21,6 +21,7 @@ from hub.db import Row, Stores, digest, encode
 from hub.routing import MAX_TOKENS, Chat, Incomplete, Router
 
 FINISH = Counter("hub_requests", "已收尾的业务操作", ["reason", "state"])
+STAGE = Histogram("hub_stage_seconds", "一次操作各阶段耗时", ["stage"])
 FIRST = Histogram("hub_first_seconds", "收到首段非空正文耗时")
 logger = structlog.get_logger()
 
@@ -79,7 +80,14 @@ class Operation:
         item = self.item
         tenant = item["tenant"]
         item["question"] = body.messages[-1].content
-        payload = body.model_dump()
+        if bool(body.run_id) != bool(body.step):
+            raise HTTPException(422, "任务编号和步骤名须同时指定")
+        if body.run_id:
+            item.update(run_id=body.run_id, step=body.step)
+            payload = body.model_dump()
+        else:
+            # 保持旧请求的幂等摘要不变。
+            payload = body.model_dump(exclude={"run_id", "step"})
         fingerprint = digest(encode([self.app["app"], item["actor"], payload]))
         if body.knowledge:
             item["version"] = await knowledge.effective(self.db, self.app, body.library)
@@ -142,6 +150,11 @@ class Operation:
         item = self.item
         item["elapsed_ms"] = round((time.monotonic() - self.start) * 1000)
         await billing.settle(self.db, item)
+        for stage, ms in item["stages"].items():
+            STAGE.labels(stage).observe(ms / 1000)
+        for attempt in item["attempts"]:
+            if "first_ms" in attempt:
+                STAGE.labels("模型首段").observe(attempt["first_ms"] / 1000)
         FINISH.labels(item["end_reason"], item["state"]).inc()
         logger.info(
             "request_finished",

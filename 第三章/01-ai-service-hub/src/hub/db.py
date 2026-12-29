@@ -20,12 +20,14 @@ ROOT = Path(__file__).resolve().parents[2]
 HOST = os.getenv("HUB_REDIS", "redis://127.0.0.1:16331")
 # 课堂账号只用于回环地址下的模拟企业。销售助手无权读售后手册。
 APPS = {
+    "agent-a": ("a", "甲企业", "售后 Agent", True),
     "aftercare-a": ("a", "甲企业", "售后工作台", True),
     "aftercare-b": ("b", "乙企业", "售后工作台", True),
     "support": ("a", "甲企业", "客服助手", True),
     "sales": ("a", "甲企业", "销售助手", False),
     "service": ("b", "乙企业", "售后助手", True),
     "trainer": ("a", "甲企业", "培训主管", True),
+    "trainer3": ("a", "甲企业", "培训主管三", True),
     "trainer2": ("a", "甲企业", "培训主管二", True),
 }
 
@@ -101,9 +103,15 @@ class Stores:
                 await rows(
                     c,
                     """INSERT IGNORE INTO api_keys
-                    (app,title,tenant,digest,can_read,libraries)
-                    VALUES(:a,:n,:t,:d,:r,:libs)""",
-                    libs="handbook" if app.startswith("aftercare-") else "manual",
+                    (app,title,tenant,digest,can_read,libraries,priority)
+                    VALUES(:a,:n,:t,:d,:r,:libs,:priority)""",
+                    priority=app
+                    in ("support", "service", "aftercare-a", "aftercare-b"),
+                    libs="handbook"
+                    if app.startswith("aftercare-") or app == "agent-a"
+                    else "handbook,manual"
+                    if can_read
+                    else "manual",
                     a=app,
                     n=title,
                     t=tenant,
@@ -122,6 +130,8 @@ async def stores() -> AsyncGenerator[Stores]:
     pg = create_async_engine(
         os.getenv("HUB_PG", "postgresql+asyncpg://hub:classroom@127.0.0.1:15431/hub"),
         pool_pre_ping=True,
+        pool_size=3,
+        max_overflow=0,
     )
     bill = create_async_engine(
         os.getenv(
@@ -129,6 +139,8 @@ async def stores() -> AsyncGenerator[Stores]:
             "mysql+aiomysql://hub:classroom@127.0.0.1:13331/hub?charset=utf8mb4",
         ),
         pool_pre_ping=True,
+        pool_size=3,
+        max_overflow=0,
     )
     cache = Redis.from_url(  # pyright: ignore[reportUnknownMemberType]
         HOST + "/0", decode_responses=True, socket_connect_timeout=1, socket_timeout=5

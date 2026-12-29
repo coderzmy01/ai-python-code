@@ -26,7 +26,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ai_hub.chat import event
-from hub import billing, control, corpus, jobs, knowledge, profiles
+from hub import billing, control, corpus, jobs, knowledge, profiles, runs
 from hub.arrival import Arrival
 from hub.db import ROOT, Row, Stores, digest, one, rows
 from hub.routing import Chat, Router
@@ -38,6 +38,10 @@ class Query(BaseModel):
     library: str = Field(default="manual", pattern="^[a-z0-9_-]{1,32}$")
     debug: bool = False
     query: str = Field(min_length=1, max_length=512)
+
+
+class Audience(BaseModel):
+    readers: list[str] = Field(default_factory=list, max_length=100)
 
 
 class Upload(BaseModel):
@@ -55,7 +59,7 @@ def application(db: Stores, router: Router) -> FastAPI:
     if profiles.live() and len(token) < 24:
         raise ValueError("real 模式必须配置至少 24 字符的 HUB_ADMIN_TOKEN")
     public_demo = not token
-    token = token or secrets.token_urlsafe(24)
+    token = token or os.getenv("HUB_DEMO_SESSION") or secrets.token_urlsafe(24)
 
     @api.exception_handler(HTTPException)
     async def rejected(request: Request, exc: HTTPException) -> Response:
@@ -155,6 +159,32 @@ def application(db: Stores, router: Router) -> FastAPI:
             raise HTTPException(503, "数据服务暂不可用") from exc
         return dict(ready=True)
 
+    @admin.get("/health/incidents")
+    async def cases(code: str = "", choice: int | None = None) -> Row:
+        path = ROOT / "samples" / "incidents-mock.json"
+        if profiles.live() or not path.is_file():
+            return {}
+        info: Row = json.loads(path.read_text(encoding="utf8"))
+        for case in info["cases"]:
+            if case["code"] == code and choice is not None:
+                return dict(
+                    correct=case["answer"] == choice,
+                    reason=case["reason"] if case["answer"] == choice else "",
+                )
+            case.pop("reason")
+            case.pop("answer")
+        return info
+
+    @admin.get("/health/mix")
+    async def spread() -> Row:
+        path = ROOT / "samples" / "mix-mock.json"
+        if profiles.live() or not path.is_file():
+            return {}
+        result: Row = json.loads(path.read_text(encoding="utf8"))
+        for group in result["groups"]:
+            group.pop("records", None)
+        return result
+
     @admin.get("/health/comparison")
     async def comparison() -> Row:
         path = ROOT / "samples" / "comparison-mock.json"
@@ -196,13 +226,42 @@ def application(db: Stores, router: Router) -> FastAPI:
 
     @api.get("/metrics")
     async def metrics() -> Response:
+        if os.getenv("PROMETHEUS_MULTIPROC_DIR"):
+            from prometheus_client import CollectorRegistry, multiprocess
+
+            registry = CollectorRegistry()
+            multiprocess.MultiProcessCollector(registry)
+            return Response(generate_latest(registry), media_type=CONTENT_TYPE_LATEST)
         return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
     @api.get("/v1/identity")
     async def who(app: Annotated[Row, Depends(identity)]) -> Row:
         return {
-            k: app[k] for k in ("tenant", "app", "actor", "role", "libraries", "routes")
+            "mode": "real" if profiles.live() else "mock",
+            **{
+                k: app[k]
+                for k in ("tenant", "app", "actor", "role", "libraries", "routes")
+            },
         }
+
+    @api.post("/v1/runs")
+    async def start(plan: runs.Plan, app: Annotated[Row, Depends(identity)]) -> Row:
+        return await runs.create(db, app, plan)
+
+    @api.get("/v1/runs/{rid}")
+    async def task(rid: str, app: Annotated[Row, Depends(identity)]) -> Row:
+        async with db.bill.connect() as c:
+            return await runs.summary(c, await runs.owned(c, rid, app))
+
+    @api.post("/v1/runs/{rid}/finish")
+    async def end(
+        rid: str, body: runs.Finish, app: Annotated[Row, Depends(identity)]
+    ) -> Row:
+        return await runs.finish(db, rid, app, body)
+
+    @admin.get("/runs/{tenant}")
+    async def timeline(tenant: control.Tenant, run_id: str = "") -> Row:
+        return await runs.overview(db, tenant, run_id)
 
     @api.post("/v1/chat/completions")
     async def chat(
@@ -335,10 +394,20 @@ def application(db: Stores, router: Router) -> FastAPI:
     async def documents(
         tenant: control.Tenant, library: control.Library = "manual"
     ) -> Row:
+        people = await knowledge.reviewers(db, tenant, library)
         tenant = knowledge.scope(tenant, library)
         async with db.pg.connect() as c:
             doc = await one(c, "SELECT * FROM documents WHERE tenant=:t", t=tenant)
             doc = doc or dict(active=0, preview=0)
+            doc["reviewers"] = people
+            doc["current"] = (
+                await one(
+                    c,
+                    "SELECT body FROM document_versions WHERE tenant=:t AND version=:v",
+                    t=tenant,
+                    v=doc["active"],
+                )
+            ).get("body", "")
             doc["versions"] = await rows(
                 c,
                 """SELECT version,status,progress,error,encoder,deliveries,
@@ -376,11 +445,28 @@ def application(db: Stores, router: Router) -> FastAPI:
     async def edit(
         tenant: control.Tenant,
         version: int,
-        action: Literal["preview", "publish", "replay"],
+        action: Literal["preview", "publish", "replay", "withdraw"],
+        body: Audience | None = None,
         library: control.Library = "manual",
     ) -> Row:
+        readers = body.readers if body else []
+        if action == "preview":
+            allowed = {p["id"] for p in await knowledge.reviewers(db, tenant, library)}
+            if not readers or not set(readers) <= allowed:
+                raise HTTPException(422, "请指定有权读取该库的试用主管")
         tenant = knowledge.scope(tenant, library)
-        if action == "replay":
+        if action == "withdraw":
+            async with db.pg.begin() as c:
+                changed = await one(
+                    c,
+                    """UPDATE documents SET preview=0,readers=NULL
+                  WHERE tenant=:t AND preview=:v AND preview>0 RETURNING tenant""",
+                    t=tenant,
+                    v=version,
+                )
+                if not changed:
+                    raise HTTPException(409, "试用版本已变更")
+        elif action == "replay":
             async with db.pg.begin() as c:
                 doc = await one(
                     c,
@@ -394,7 +480,7 @@ def application(db: Stores, router: Router) -> FastAPI:
                     raise HTTPException(409, "仅能重放失败的版本")
             await jobs.dispatch(db, version)
         else:
-            await knowledge.publish(db, tenant, version, action == "preview")
+            await knowledge.publish(db, tenant, version, action == "preview", readers)
         return {"version": version}
 
     # 先订阅再取持久状态。即使消息丢失，超时后也会重新读取数据库。

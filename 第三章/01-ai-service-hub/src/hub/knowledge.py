@@ -84,7 +84,13 @@ async def upload(db: Stores, tenant: str, body: str, fault: bool = False) -> int
 
 
 # 灰度和全量发布都在行锁内检查，晚到的旧任务不能回滚版本。
-async def publish(db: Stores, tenant: str, version: int, preview: bool = False) -> None:
+async def publish(
+    db: Stores,
+    tenant: str,
+    version: int,
+    preview: bool = False,
+    readers: list[str] | None = None,
+) -> None:
     async with db.pg.begin() as c:
         doc = await one(
             c, "SELECT * FROM documents WHERE tenant=:t FOR UPDATE", t=tenant
@@ -103,14 +109,15 @@ async def publish(db: Stores, tenant: str, version: int, preview: bool = False) 
         if preview:
             await rows(
                 c,
-                "UPDATE documents SET preview=:v WHERE tenant=:t",
+                "UPDATE documents SET preview=:v,readers=:ids WHERE tenant=:t",
+                ids=readers,
                 t=tenant,
                 v=version,
             )
         else:
             await rows(
                 c,
-                "UPDATE documents SET active=:v,preview=0 WHERE tenant=:t",
+                "UPDATE documents SET active=:v,preview=0,readers=NULL WHERE tenant=:t",
                 t=tenant,
                 v=version,
             )
@@ -291,6 +298,34 @@ async def seed(db: Stores) -> None:
             await publish(db, name, v)
 
 
+DEMO_TRAINERS = ("trainer", "trainer2", "trainer3")
+
+
+async def reviewers(db: Stores, tenant: str, library: str) -> list[Row]:
+    async with db.bill.connect() as c:
+        people = await rows(
+            c,
+            """SELECT id,title FROM members
+           WHERE tenant=:t AND enabled AND role='trainer'
+           AND FIND_IN_SET(:lib,libraries)""",
+            t=tenant,
+            lib=library,
+        )
+        if not profiles.live():
+            people += await rows(
+                c,
+                """SELECT app AS id,title FROM api_keys
+             WHERE tenant=:t AND app IN ('trainer','trainer2','trainer3')
+             AND enabled AND can_read AND NOT require_member AND NOT live
+             AND (expires IS NULL OR expires>UTC_TIMESTAMP())
+             AND FIND_IN_SET(:lib,libraries)
+             ORDER BY app""",
+                t=tenant,
+                lib=library,
+            )
+        return people
+
+
 # 凭据代表已授权的应用，培训账号由平台预置。用户不能传 tenant 或 preview。
 async def effective(db: Stores, app: Row, library: str = "manual") -> int:
     if not app["can_read"] or library not in app["libraries"].split(","):
@@ -301,11 +336,13 @@ async def effective(db: Stores, app: Row, library: str = "manual") -> int:
             "SELECT * FROM documents WHERE tenant=:t",
             t=scope(app["tenant"], library),
         )
-    preview = app.get("role") == "trainer" or (
-        not profiles.live() and app["app"] in ("trainer", "trainer2")
-    )
-    if doc and doc["preview"] and preview:
-        return int(doc["preview"])
+    if doc and doc["preview"]:
+        who = app.get("actor") or app["app"]
+        allowed = app.get("role") == "trainer" or (
+            not app.get("actor") and not profiles.live() and who in DEMO_TRAINERS
+        )
+        if allowed and (doc["readers"] is None or who in doc["readers"]):
+            return int(doc["preview"])
     if not doc or not doc["active"]:
         raise HTTPException(404, "尚未发布文档")
     return int(doc["active"])
@@ -351,6 +388,19 @@ async def inspect(db: Stores, tenant: str, version: int, query: str) -> Row:
         raise HTTPException(404, "找不到版本")
     semantic = doc["encoder"] == "embedding-3"
     real = encode((await vectors([query]))[0]) if semantic else None
+    # 演示词典只用于售后手册，不把业务短语套在自建知识库上。
+    handbook = tenant.endswith("/handbook")
+    if handbook:
+        for phrase, canonical in {
+            "免费修": "保修",
+            "质保": "保修",
+            "开票": "发票",
+            "寄回费用": "运费",
+            "钱什么时候到": "退款",
+            "退钱": "退款",
+            "快递": "物流",
+        }.items():
+            query = query.replace(phrase, canonical)
     words = terms(query)
     codes = list(dict.fromkeys(w for w in words if re.fullmatch(r"e[0-9]+", w)))
     async with db.pg.connect() as c:
@@ -393,20 +443,31 @@ async def inspect(db: Stores, tenant: str, version: int, query: str) -> Row:
         "配件",
     ]
     needed = {intent for intent in intents if intent in query}
+    if "运费" in needed and re.search("退货的?运费", query):
+        needed.discard("退货")
+    if "延保" in needed and "延长保修" in query:
+        needed.discard("保修")
+    targets = set(codes) | needed
     for candidate in matches:
         text = candidate["content"]
         covered = set(codes) & set(terms(text))
+        # 一次提问可由多个段落共同覆盖。只接受明确对应的条款。
+        title = text.split("】", 1)[0] if handbook and text.startswith("【") else text
+        for topic in needed:
+            if topic in title or (topic == "物流" and "配送查询" in title):
+                covered.add(topic)
         common = anchors & phrases(text)
         relevant = bool(common) or (semantic and candidate["similarity"] >= 0.65)
         reason = "无直接依据"
-        if codes:
+        if targets:
             relevant = bool(covered - selected)
-            reason = "错误码匹配" if relevant else "无新增匹配码"
+            reason = (
+                "命中 " + "、".join(sorted(covered - selected))
+                if relevant
+                else "没有新增条款"
+            )
         elif relevant:
             reason = "短语重叠" if common else "语义相似"
-        if not codes and needed and not all(word in text for word in needed):
-            relevant = False
-            reason = "缺少问题所需条款"
         candidate.update(source=label, reason=reason, accepted=False)
         if relevant and len(chosen) < 4:
             candidate["accepted"] = True
@@ -416,7 +477,7 @@ async def inspect(db: Stores, tenant: str, version: int, query: str) -> Row:
         version=version,
         encoder=doc["encoder"],
         data=chosen,
-        missing=sorted(set(codes) - selected),
+        missing=sorted(targets - selected),
         candidates=matches[:12],
     )
 

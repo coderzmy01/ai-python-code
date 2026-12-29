@@ -675,6 +675,7 @@ code {
 <div id="feedback" role="status"></div>
 <div class="actions"><small>确认后保存在本机，不会发给客户。</small><button id="copy" disabled>复制</button><button class="primary" id="confirm" disabled>确认草稿</button></div>
 </div>
+<p id="agentLink"><a href="/console#runs" target="_blank" rel="noopener">追问保修与报修 · 运行售后 Agent ↗</a></p>
 <details id="past"><summary>历史生成记录</summary><div id="history"></div></details>
 </article>
 <aside>
@@ -714,9 +715,10 @@ function update() {
   $('length').textContent = text.length + ' 字';
   $('label').textContent = text ? '重新生成' : 'AI 帮我回复';
   $('copy').disabled = $('confirm').disabled = !text.trim() || !!controller;
-  $('confirm').disabled ||= active.saved === text;
-  $('status').textContent = active.saved === text && text ? '草稿已确认' : controller ? '生成中' : '待回复';
-  $('status').className = active.saved === text && text ? 'saved' : '';
+  const confirmed = active.saved === text && (active.confirmedId || null) === (active.rid || null);
+  $('confirm').disabled ||= confirmed;
+  $('status').textContent = confirmed && text && !controller ? '草稿已确认' : controller ? '生成中' : '待回复';
+  $('status').className = confirmed && text && !controller ? 'saved' : '';
 }
 
 function trail(id) {
@@ -747,6 +749,7 @@ function choose(t) {
     question: $('question').value
   });
   active = t;
+  $('agentLink').hidden=t.id!=='1028';
   previous = null;
   $('retry').hidden = true;
   const temp = stash.get(t.id);
@@ -763,13 +766,13 @@ function choose(t) {
     })) $(k).textContent = v;
   $('face').className = 'avatar c' + tickets.indexOf(t) % 4;
   $('draft').value = temp?.text ?? t.saved ?? '';
-  $('question').value = temp?.question ?? t.question;
+  $('question').value = temp?.question ?? t.savedQuestion ?? t.question;
   $('question').hidden = $('question').value === t.question;
   $('past').open = false;
   $('history').textContent = '';
   $('warning').textContent = '';
   $('evidence').textContent = '生成后可核对本次引用的手册版本与原文。';
-  notify(t.saved ? '已保留上次确认的版本。' : '');
+  notify(t.saved && t.confirmedId === t.rid ? '已保留本机确认版 v'+t.revision+'。' : '');
   renderList();
   update();
   trail(t.rid);
@@ -890,11 +893,16 @@ $('confirm').onclick = () => {
   try {
     localStorage.setItem('hub.desk.v1.' + active.id, JSON.stringify({
       text,
+      revision:(active.revision||0)+1,
+      question:$('question').value,
       rid: active.rid
     }));
+    active.revision=(active.revision||0)+1;
+    active.savedQuestion=$('question').value;
     active.saved = text;
+    active.confirmedId = active.rid;
     update();
-    notify('已确认并保存到当前浏览器。')
+    notify('已确认 v'+active.revision+'，保存在当前浏览器。')
   } catch {
     notify('当前浏览器无法本地保存，请复制草稿。', 'alert')
   }
@@ -918,7 +926,9 @@ read('/desk/cases').then(items => {
       const saved = JSON.parse(localStorage.getItem('hub.desk.v1.' + t.id));
       if (saved) {
         t.saved = saved.text;
-        t.rid = saved.rid
+        t.revision = saved.revision||1;
+        t.savedQuestion = saved.question;
+        t.confirmedId = t.rid = saved.rid
       }
     } catch {}
     $('switch').add(new Option('#' + t.id + ' · ' + t.name + ' · ' + t.title, t.id))

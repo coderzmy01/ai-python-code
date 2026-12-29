@@ -47,6 +47,7 @@ def install(admin: APIRouter, db: Stores) -> None:
         app: str = "",
         days: int = Query(30, ge=1, le=366),
         page: int = Query(1, ge=1, le=100000),
+        before: int = Query(0, ge=0, le=2**63 - 1),
         state: str = "",
     ) -> Row:
         team = request.state.team
@@ -63,7 +64,7 @@ def install(admin: APIRouter, db: Stores) -> None:
                 c,
                 """SELECT k.app,k.title,k.tenant,k.can_read,
                 k.rpm,k.tpm,k.enabled,k.budget,k.expires,k.routes,k.libraries,
-                k.require_member,q.title AS company,q.balance,q.held
+                k.priority,k.require_member,q.title AS company,q.balance,q.held
                 FROM api_keys k JOIN quota_accounts q USING(tenant)
                 WHERE k.live=:l AND (:t='' OR tenant=:t)
                 ORDER BY tenant,app""",
@@ -113,10 +114,12 @@ def install(admin: APIRouter, db: Stores) -> None:
                 AND (:t='' OR l.tenant=:t) AND (:a='' OR l.app=:a)
                 AND (:s='' OR l.state=:s)
                 AND l.created>=TIMESTAMPADD(DAY,1-:days,UTC_DATE())
-                ORDER BY l.created DESC,l.rid DESC LIMIT 21 OFFSET :skip""",
+                AND (:before=0 OR l.seq<:before)
+                ORDER BY l.seq DESC LIMIT 21 OFFSET :skip""",
                 **args,
                 s=state,
-                skip=(page - 1) * 20,
+                before=before,
+                skip=0 if before else (page - 1) * 20,
             )
         items: list[Row] = []
         for r in records[:20]:
@@ -134,6 +137,7 @@ def install(admin: APIRouter, db: Stores) -> None:
             models=[numbers(r) for r in models],
             records=items,
             more=len(records) > 20,
+            next_cursor=str(records[19]["seq"]) if len(records) > 20 else "",
             team=team,
         )
 

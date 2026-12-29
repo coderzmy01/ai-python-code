@@ -14,6 +14,8 @@ from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.responses import Response
 
+from hub import agent
+
 # 虚构的工单。企业由工单决定，浏览器不传模型配置、密钥或其他企业标识。
 CASES = {
     "1028": (
@@ -21,7 +23,7 @@ CASES = {
         "周女士",
         "滚筒洗衣机 · X8",
         "洗衣机显示 E17",
-        "我昨天刚买的洗衣机，今天启动的时候一直显示 E17，这是怎么回事？",
+        "我上个月买的洗衣机，今天启动的时候一直显示 E17，这是怎么回事？",
         "10:42",
     ),
     "1027": (
@@ -202,6 +204,27 @@ async def sources(request: Request, ticket: str, rid: str) -> Response:
                 version=item["version"],
             )
         )
+
+
+@router.post("/agent/start")
+async def begin(request: Request, budget: int = 512) -> dict[str, str]:
+    if not 1 <= budget <= 10000 or os.getenv("LLM_MODE", "mock") != "mock":
+        raise HTTPException(422, "仅允许模拟任务，预算 1 至 10000 积分")
+    async with agent.client(request.app.state.desk_url) as c:
+        return {"run_id": await agent.start(c, budget)}
+
+
+@router.post("/agent/{rid}/execute")
+async def perform(request: Request, rid: UUID, interrupt: bool = False) -> agent.Record:
+    async with agent.client(request.app.state.desk_url) as c:
+        return await agent.execute(c, rid.hex, interrupt)
+
+
+@router.post("/agent/{rid}/cancel")
+async def cancel(request: Request, rid: UUID) -> Response:
+    async with agent.client(request.app.state.desk_url) as c:
+        r = await agent.stop(c, rid.hex, "cancelled")
+        return JSONResponse(r.json(), r.status_code)
 
 
 web = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)

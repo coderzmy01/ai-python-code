@@ -7,6 +7,7 @@ from typing import Any
 
 from fastapi import HTTPException
 
+from hub import runs
 from hub.db import Row, Stores, digest, encode, one, rows
 
 
@@ -86,7 +87,7 @@ async def reserve(
     async with db.bill.begin() as c:
         wallet = await one(
             c,
-            """SELECT balance FROM quota_accounts
+            """SELECT balance,month_limit,service_floor FROM quota_accounts
             WHERE tenant=:t FOR UPDATE""",
             t=tenant,
         )
@@ -95,8 +96,26 @@ async def reserve(
             return previous(found, fingerprint)
         # 共享账户锁内同时检查本应用的预算，计入仍被占用的预留。
         policy = await one(
-            c, "SELECT budget FROM api_keys WHERE app=:a FOR UPDATE", a=item["app"]
+            c,
+            "SELECT budget,priority FROM api_keys WHERE app=:a FOR UPDATE",
+            a=item["app"],
         )
+        if item.get("run_id"):
+            await runs.check(c, item, amount)
+        floor = 0 if policy["priority"] else wallet["service_floor"]
+        if wallet["month_limit"] is not None and amount:
+            month = await one(
+                c,
+                """SELECT COALESCE(SUM(CASE WHEN state IN
+              ('processing','pending_reconcile') THEN reserved ELSE cost END),0) AS n
+              FROM billing_ledgers WHERE tenant=:t AND created>=
+              DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-01')""",
+                t=tenant,
+            )
+            if month["n"] + amount + floor > wallet["month_limit"]:
+                raise HTTPException(402, "企业本月可用预算不足")
+        if amount and wallet["balance"] - amount < floor and floor:
+            raise HTTPException(402, "剩余额度已为优先应用保留")
         if policy["budget"] is not None:
             used = await one(
                 c,
@@ -119,9 +138,10 @@ async def reserve(
         await rows(
             c,
             """INSERT INTO billing_ledgers
-            (rid,app,tenant,idem,fingerprint,state,reserved,detail,dispatch,deadline)
+            (rid,app,tenant,idem,fingerprint,state,reserved,detail,dispatch,deadline,run_id)
             VALUES (:r,:a,:t,:k,:f,'processing',:n,:j,'reserved',
-                DATE_ADD(UTC_TIMESTAMP(), INTERVAL 5 MINUTE))""",
+                DATE_ADD(UTC_TIMESTAMP(), INTERVAL 5 MINUTE),:run)""",
+            run=item.get("run_id"),
             r=item["rid"],
             a=item["app"],
             t=tenant,
@@ -291,6 +311,13 @@ async def reconcile_pending(db: Stores) -> int:
 # 先持久化可能已发出，再开始网络 I/O。超期操作被恢复任务接管后不能迟发。
 async def mark_sent(db: Stores, item: Row) -> None:
     async with db.bill.begin() as c:
+        if (
+            item.get("run_id")
+            and (await runs.owned(c, item["run_id"], item, True))["status"] != "running"
+        ):
+            item["sent"] = False
+            item["attempts"][-1]["result"] = "任务已停止，未发送"
+            raise HTTPException(409, "任务已停止")
         current = await one(
             c,
             """SELECT state FROM billing_ledgers WHERE rid=:r

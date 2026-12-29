@@ -38,6 +38,7 @@ def exercise(
     drills: bool,
     load: bool,
     comparison: bool = False,
+    incidents: bool = False,
 ) -> None:
     name = env["HUB_TEST"]
     if (
@@ -84,6 +85,12 @@ def exercise(
 
     url = "http://127.0.0.1:" + env["HUB_PORT"]
     with httpx.Client(base_url=url, timeout=15, trust_env=False) as client:
+        if env["HUB_WORKERS"] == "2":
+            from hub.reload_check import distribution, documents, rolling
+
+            rolling(client, docker, wait_for)
+            distribution(client)
+            documents(client, wait_for)
         if drills:
             failures(client, docker, sql)
         if load or comparison:
@@ -126,7 +133,9 @@ def exercise(
                     env=env | {"FAULT": "none"},
                     check=True,
                 )
-                with Path(prefix + "_stats.csv").open() as f:
+                stats_path = Path(prefix + "_stats.csv")
+                stats_path.write_text(stats_path.read_text())
+                with stats_path.open() as f:
                     result = list(csv.DictReader(f))[-1]
                 assert int(result["Request Count"]) > 0
                 assert int(result["Failure Count"]) == 0
@@ -136,6 +145,10 @@ def exercise(
 
         if comparison:
             compare(client)
+        if incidents:
+            from hub.incidents import collect
+
+            collect(client, wait_for)
 
 
 def failures(

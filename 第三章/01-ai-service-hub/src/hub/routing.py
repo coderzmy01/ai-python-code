@@ -38,6 +38,8 @@ class Chat(BaseModel):
     messages: list[Message] = Field(min_length=1, max_length=12)
     stream: bool = False
     temperature: float = Field(default=0.7, ge=0, le=2, strict=True)
+    run_id: str = Field(default="", pattern="^([a-f0-9]{32})?$")
+    step: str = Field(default="", max_length=40)
     knowledge: bool = False
     use_cache: bool = False
     thread: str = Field(default="", pattern="^[A-Za-z0-9_-]{0,48}$")
@@ -86,6 +88,30 @@ def model_server(db: Stores) -> FastAPI:
                         )
                 else:
                     first, second = "未查到对应条目。", "请转人工核对。"
+                if body.get("step") == "起草回复" and not body.get("missing"):
+                    # 模拟模型只在手册和核验结果同时满足时给出期限判断。
+                    note = body["messages"][-1]["content"].split("。")[0]
+                    if note == "签收 30 天，仍在整机保修期内":
+                        first = note + "。" + first
+            elif body.get("step") == "识别诉求":
+                question = body["messages"][-1]["content"]
+                first = json.dumps(
+                    {"order": "保修" in question, "query": "E17 保修"},
+                    ensure_ascii=False,
+                )
+                second = " "
+            elif body.get("step") == "核对订单与保修":
+                try:
+                    info = json.loads(body["messages"][-1]["content"])
+                    covered = (
+                        info["order"]["received_days"] == 30
+                        and info["order"]["proof"]
+                        and "整机保修两年" in str(info["rules"])
+                    )
+                except (ValueError, KeyError, TypeError):
+                    covered = False
+                first = "签收 30 天，" if covered else "保修条件"
+                second = "仍在整机保修期内" if covered else "请人工核实"
             elif body["messages"][-1]["content"] in FAQ:
                 first, second = "模拟客服工作时间为", "每天 9 点到 18 点。"
             elif "E17" not in body["messages"][-1]["content"]:
@@ -160,7 +186,7 @@ class Router:
             evidence = "\n".join(m["content"] for m in item["sources"])
             if item.get("missing"):
                 evidence = (
-                    "必须指出以下故障码无资料，转人工核对："
+                    "必须指出以下问题无资料，转人工核对："
                     + ",".join(item["missing"])
                     + "\n"
                     + evidence
