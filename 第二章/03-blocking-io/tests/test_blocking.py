@@ -15,7 +15,7 @@ def replay(mode: Mode, debug: bool = True) -> Trace:
     return run(mode, debug=debug, upstream=Upstream(0.5, 0.5), offset=0.05)
 
 
-# 这组输入刻意让模型也要等。即使乙先拿到 pong，订单阶段仍然可能卡住。
+# 这组输入刻意让模型也要等。即使李四先拿到 pong，订单阶段仍然可能卡住。
 def test_before_blocks_only_the_first_probe(caplog: pytest.LogCaptureFixture) -> None:
     with caplog.at_level(logging.WARNING, logger="asyncio"):
         trace = replay("before")
@@ -30,7 +30,7 @@ def test_before_blocks_only_the_first_probe(caplog: pytest.LogCaptureFixture) ->
     assert any("return order_sdk.get_order(order_id)" in row for row in trace.stack)
 
 
-# 两种修法都要在订单返回前处理第一条 ping，而且后台要给甲返回相同的内容。
+# 两种修法都要在订单返回前处理第一条 ping，而且后台要给张三返回相同的内容。
 @pytest.mark.parametrize("mode", ["thread", "async"])
 def test_both_fixes_allow_ping(mode: Mode) -> None:
     trace = replay(mode)

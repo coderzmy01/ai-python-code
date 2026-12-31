@@ -33,7 +33,7 @@ type UsageParser = Callable[[Metadata], TokenUsage]
 class Request:
     # 本组实验里的请求编号。查慢请求时，用它核对前后顺序。
     request_id: int
-    # tenant 表示租户。演示里用「甲公司」「乙公司」区分两家客户。
+    # tenant 表示租户。演示里用「企业 A」和「企业 B」分别表示张三和李四所属的企业。
     tenant: str
     # 交给 provider.stream() 的问题原文，例如「电子发票怎么开？」
     prompt: str

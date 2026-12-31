@@ -37,7 +37,7 @@
 
 ## 在一套 AI Service Hub 里学习六章
 
-3.1 结合业务架构和技术架构认识平台。启动[完整平台](ai-service-hub/README.md)后，可在「模型管理」查看 `smart-chat` 的共享并发上限。换章时按下表切换观察位置，平台和数据可以继续使用。破坏性故障、批量灌数和压测另用隔离环境。
+3.1 对照 `ai-service-hub/stack.yml` 和系统架构图，了解[完整平台](ai-service-hub/README.md)的服务分工。换章时按下表切换观察位置，平台和数据可以继续使用。破坏性故障、批量灌数和压测另用隔离环境。
 
 | 章节 | 先看什么 | 代码与验证入口（相对 `ai-service-hub/`） |
 | --- | --- | --- |
@@ -146,7 +146,7 @@ uv run my-python-demo
 
 ### 运行 2.1 聊天服务与双请求实验
 
-进入 `第二章/01-request-blocking/`，按照[本节说明](第二章/01-request-blocking/README.md)启动单进程 FastAPI 服务。打开本地页面，点「运行两轮对照」，观察甲等待模拟回答时，乙能否先收到 `/ping` 的响应。
+进入 `第二章/01-request-blocking/`，按照[本节说明](第二章/01-request-blocking/README.md)启动单进程 FastAPI 服务。打开本地页面，点「运行两轮对照」，观察张三等待模拟回答时，李四能否先收到 `/ping` 的响应。
 
 ### 运行 2.2 事件循环与协程调度实验
 
@@ -154,7 +154,7 @@ uv run my-python-demo
 
 ### 运行 2.3 同步阻塞排查实验
 
-进入 `第二章/03-blocking-io/`，按照[本节说明](第二章/03-blocking-io/README.md)运行 `uv run python demo.py before --debug`。查到同步订单 SDK 之后，分别用 `thread` 和 `async` 复测，观察订单返回前乙能否收到 `pong`。
+进入 `第二章/03-blocking-io/`，按照[本节说明](第二章/03-blocking-io/README.md)运行 `uv run python demo.py before --debug`。查到同步订单 SDK 之后，分别用 `thread` 和 `async` 复测，观察订单返回前李四能否收到 `pong`。
 
 ### 运行 2.4 HTTPX 连接池实验
 

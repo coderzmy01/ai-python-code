@@ -2,6 +2,7 @@
 
 from hub.db import Row
 
+# a 和 b 各 12 行：前 3 行是错误码话术，后 9 行是带【标题】的条款。
 BOOKS = {
     "a": (
         "E17 您好，请先把洗衣机的型号和报错照片发给我，我来帮您登记检修。",
@@ -34,6 +35,7 @@ BOOKS = {
 }
 
 
+# 旧版只取前 6 行（3 个错误码加 3 条条款），新版给全部 12 行。
 def editions(company: str) -> tuple[str, str]:
     book = BOOKS[company]
     return "\n".join(book[:6]), "\n".join(book)
@@ -41,11 +43,14 @@ def editions(company: str) -> tuple[str, str]:
 
 def questions(tenant: str) -> list[tuple[str, list[str]]]:
     # 预期使用人工选定的关键依据，不能仅凭正文里出现错误码就算命中。
+    # 企业 A 要求照片、订单号、E36；企业 B 要求生产批次、门店名称、E48。
     first, second, third = (
         ("报错照片", "订单号", "E36")
         if tenant == "a"
         else ("生产批次", "门店名称", "E48")
     )
+    # 固定 20 条：14 条有依据（错误码相关 5 条、条款主题 9 条），
+    # 其余 6 条越界、跨企业或错误码不匹配，预期为空表示应当不返回片段。
     return [
         ("启动显示 E17，该怎么处理？", [first]),
         ("E26 需要准备什么？", [second]),
@@ -73,19 +78,23 @@ def questions(tenant: str) -> list[tuple[str, list[str]]]:
     ]
 
 
+# 按关键词判分：返回的每一条都要命中预期词，预期词也不能漏。
 def grade(query: str, want: list[str], hits: list[Row]) -> Row:
     remaining = set(want)
     matched = 0
+    # 每命中一条只从 remaining 里扣掉它实际覆盖的词，同一条不重复计数。
     for hit in hits:
         found = {w for w in remaining if w in hit["content"]}
         if found:
             matched += 1
             remaining -= found
+    # correct 要求不多不少：没有漏掉的词，也没有不含预期词的条目。
     return dict(
         query=query,
         expected=want,
         actual=[h["content"] for h in hits],
         correct=not remaining and matched == len(hits),
+        # matched 是命中条数，covered 是已覆盖的预期词数，用于算精确率和召回率。
         matched=matched,
         covered=len(want) - len(remaining),
     )

@@ -38,6 +38,7 @@ def test_console_and_chat() -> None:
             run_hub("mock") as url,
             httpx.AsyncClient(base_url=url, trust_env=False) as user,
         ):
+            # 控制台占位符应被替换成当前模式，聊天流就是两段正文加结束标记。
             page = await user.get("/console")
             assert page.status_code == 200
             assert "LLM_MODE=mock" in page.text
@@ -54,6 +55,7 @@ def test_console_and_chat() -> None:
 # 如果把网关改成先读完整份响应，这项测试会在等待第一句时超时。
 def test_first_sentence_arrives_before_model_finishes() -> None:
     async def check() -> None:
+        # release 控制第二句何时发出，用来证明第一句确实先到达用户。
         release = asyncio.Event()
         model = FastAPI()
 
@@ -77,6 +79,7 @@ def test_first_sentence_arrives_before_model_finishes() -> None:
         ):
             data = question(mock_ttft_ms=3000, mock_chunk_ms=4000)
             async with user.stream("POST", PATH, json=data) as response:
+                # 如果网关先缓冲完整响应，这里等第一句会超时，测试就会失败。
                 lines = response.aiter_lines()
                 try:
                     async with asyncio.timeout(3):
@@ -97,6 +100,7 @@ def test_close_early_then_ask_again() -> None:
             run_hub("mock") as url,
             httpx.AsyncClient(base_url=url, trust_env=False) as user,
         ):
+            # 第一段到达后立刻退出 with 关闭响应，不读第二段。
             data = question(mock_chunk_ms=5000)
             async with user.stream("POST", PATH, json=data) as response:
                 assert await anext(response.aiter_lines()) == text_event(FIRST).strip()
@@ -108,6 +112,7 @@ def test_close_early_then_ask_again() -> None:
 
 
 # 头部失败和半途缺少结束标记都不能在网关这里被改写成正常回答。
+# 三档故障都必须带 error 事件且没有 [DONE]：429/500 不发首段，中断保留首段缺第二段。
 @pytest.mark.parametrize("fault", ["429", "500", "interrupt"])
 def test_mock_failure(fault: str) -> None:
     async def check() -> None:
@@ -135,6 +140,7 @@ def test_per_request_settings() -> None:
             run_hub("mock") as url,
             httpx.AsyncClient(base_url=url, trust_env=False) as user,
         ):
+            # 一笔中断与一笔正常请求同时发出，互不影响；坏参数返回 422。
             failed, normal = await asyncio.gather(
                 user.post(PATH, json=question(mock_fault="interrupt")),
                 user.post(PATH, json=question()),
@@ -149,6 +155,7 @@ def test_per_request_settings() -> None:
 
 # 使用内存传输替身检查真实模式的请求格式，禁止外发，测试值不是密钥。
 def test_real_adapter_offline() -> None:
+    # 校验发往供应商的地址、鉴权头和请求体；空正文与仅用量事件都应被跳过。
     def inspect(request: httpx.Request) -> httpx.Response:
         assert str(request.url) == "https://api.deepseek.com/chat/completions"
         assert request.headers["authorization"] == "Bearer test-only"
@@ -191,6 +198,7 @@ def test_invalid_settings(monkeypatch: pytest.MonkeyPatch) -> None:
 
     async def check() -> None:
         async with httpx.AsyncClient() as client:
+            # 没配密钥的 real 和拼错的模式都要在启动时抛错，而不是悄悄退回 mock。
             for mode in ["real", "typo"]:
                 with pytest.raises(ValueError):
                     async with upstream(client, mode):

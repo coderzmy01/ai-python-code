@@ -37,14 +37,16 @@ uv run pytest -q --impl=fixed
 
 | 实验 | 需要检查的结果 |
 | --- | --- |
-| 甲查单号，乙问开票 | 甲正常结束、首段后停止或读取时出错，乙都只能收到本次开票的 3 段话 |
+| 张三查单号，李四问开票 | 张三正常结束、首段后停止或读取时出错，李四都只能收到本次开票的 3 段话 |
 | 完整读到末段 | 没有用量时总数是 `None`，明确返回两个 0 时是 `0`。只给了一项就保留该项，总数未知 |
 | 池子有 3 个名额 | 连续 3 次提前停止，第 4 次完整读取，第 5 次中途报错。每次结束占用归零，累计借出和归还各 5 次，调用方能收到异常 |
 | 103 条慢请求 | 页面查询和后端队列都保留编号 4～103。耗时恰好 1000 毫秒的记录不算慢请求 |
 
 `src/pr_review/models.py` 定义业务数据与 `StreamProvider`。`src/pr_review/providers.py` 存放本地回答和用量样本。`src/pr_review/resources.py` 负责连接与慢请求历史。对照 `src/pr_review/candidate.py` 和 `src/pr_review/fixed.py` 时，重点看 `parse_usage()` 和 `ChatService`。
 
-## 只看甲、乙刚提问时的回答列表
+## 只看张三和李四刚提问时的回答列表
+
+张三来自企业 A，李四来自企业 B。下面的日志会打印他们各自的企业名。
 
 打开 `src/pr_review/candidate.py`，在 `ChatService.chat()` 开头找到 `# print(request.tenant, self.chunks)`。去掉行首的 `# `，让 `print` 和下面的 `usage = TokenUsage()` 对齐。此时还没有读到本次回答的第一段。
 
@@ -52,7 +54,7 @@ uv run pytest -q --impl=fixed
 uv run pytest -q -s --impl=candidate -k test_second_reply --tb=short
 ```
 
-这条测试只让甲查快递、乙问开票。`-s` 直接显示打印内容，`--tb=short` 缩短失败时的报错信息。先看输出开头两个列表，再看乙的实际回答和预期回答差在哪儿。待审查版在这里会有 1 条测试失败。
+这条测试只让张三查快递、李四问开票。`-s` 直接显示打印内容，`--tb=short` 缩短失败时的报错信息。先看输出开头两个列表，再看李四的实际回答和预期回答差在哪儿。待审查版在这里会有 1 条测试失败。
 
 观察完把 `print` 重新注释掉。完整演示还会跑 103 条慢请求，保留打印会输出大量列表。
 
@@ -91,7 +93,7 @@ uv run pytest -v
 uv run pytest -v challenges
 ```
 
-甲公司收到第一段后上游报错。下一次请求来自乙公司，切换到另一家供应商。沿用同一个服务实例。另有连续提前停止、不同用量和慢请求样本。
+张三收到第一段后上游报错。下一次请求来自李四，切换到另一家供应商。沿用同一个服务实例。另有连续提前停止、不同用量和慢请求样本。
 
 - 保持 `challenges/submission.py` 的公开调用方式、模拟供应商和已有验收条件不变。
 - 在 `challenges/` 补充至少一条自己的测试，修改 `challenges/submission.py`，说明你会不会同意合并。

@@ -12,6 +12,7 @@ from ai_hub.chat import ChatRequest
 
 # 沿用 1.2 的 Protocol。stream() 返回异步生成器，调用方用 async for 读。
 class LLMProvider(Protocol):
+    # 页面和日志据此显示当前接的是模拟模型还是真实供应商。
     mode: Literal["mock", "real"]
 
     def stream(self, question: ChatRequest) -> AsyncGenerator[str]: ...
@@ -40,6 +41,7 @@ class DeepSeekProvider:
 
     # 只传供应商需要的字段。模拟参数和页面使用的模型别名都不外发。
     def stream(self, question: ChatRequest) -> AsyncGenerator[str]:
+        # 真实模式固定请求官方地址，页面不能把它改成任意站点。
         return read_stream(
             self.client,
             "https://api.deepseek.com/chat/completions",
@@ -63,6 +65,7 @@ class Choice(BaseModel):
     finish_reason: str | None = None
 
 
+# 每条 data 反序列化成一个 Chunk，再取 choices[0] 读增量。
 class Chunk(BaseModel):
     choices: list[Choice]
 
@@ -82,6 +85,7 @@ async def read_stream(
     # 这次响应的使用范围要覆盖整个读取过程。退出时只关闭这份响应。
     async with client.stream("POST", url, json=payload, headers=headers) as response:
         response.raise_for_status()
+        # 记下是否真的交出过正文：只有 [DONE] 没有正文也算中途失败。
         has_text = False
         async for line in response.aiter_lines():
             # 保活注释和空行都不包含回答。实验中两种上游每条数据各占一行。
@@ -100,6 +104,7 @@ async def read_stream(
             if choice.delta.content:
                 has_text = True
                 yield choice.delta.content
+            # length 等其他结束原因说明回答被截断，不能当正常完成。
             if choice.finish_reason not in (None, "stop"):
                 raise IncompleteStream
 

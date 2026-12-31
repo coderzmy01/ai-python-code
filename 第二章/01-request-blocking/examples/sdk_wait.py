@@ -20,12 +20,12 @@ from openai.types.chat import ChatCompletionMessageParam
 
 from service_lab.app import ping
 
-# 上游收到甲的请求后再通知乙，避免把 SDK 的初始化时间算进去。
+# 上游收到张三的请求后再通知李四，避免把 SDK 的初始化时间算进去。
 request_received = Event()
 ANSWER = "可以在订单详情页申请开票。"
 
 
-# 两轮共用一个 FastAPI 应用。只换调用模型的写法，乙仍用原来的 ping()。
+# 两轮共用一个 FastAPI 应用。只换调用模型的写法，李四仍用原来的 ping()。
 def build_app(base_url: str, events: list[str]) -> FastAPI:
     # 显式指定回环地址、占位密钥，禁用系统代理，不调用外部模型。
     client = OpenAI(
@@ -64,13 +64,13 @@ def build_app(base_url: str, events: list[str]) -> FastAPI:
                 model="deepseek-flash", messages=messages
             )
         else:
-            # 改用异步客户端，等网络数据时可以调度乙。
+            # 改用异步客户端，等网络数据时可以处理李四的请求。
             response = await async_client.chat.completions.create(
                 model="deepseek-flash", messages=messages
             )
 
         events.append("answer")
-        print("[甲] 拿到模型回答", response.choices[0].message.content)
+        print("[张三] 拿到模型回答", response.choices[0].message.content)
         return {"answer": response.choices[0].message.content}
 
     # 在处理函数里记顺序，避免用两个客户端收到响应的先后来推断。
@@ -112,7 +112,7 @@ class LocalModel(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(reply)
 
-    # 隐去 HTTP 服务的访问日志，方便对照甲和乙的位置。
+    # 隐去 HTTP 服务的访问日志，方便对照张三和李四的日志顺序。
     def log_message(self, format: str, *args: object) -> None:
         pass
 
@@ -127,11 +127,11 @@ def compare(base_url: str) -> None:
             events.clear()
             request_received.clear()
             params = {"question": "怎么开发票？", "use_async": use_async}
-            # 在调用方另开线程发甲的请求，不能等甲完成后才发乙。
+            # 另开线程发送张三的请求，这样李四不用等张三收到回答就能发请求。
             chat = caller.submit(browser.post, "/chat", params=params)
             if not request_received.wait(timeout=5):
-                raise RuntimeError("本地模型服务未收到甲的请求")
-            print("[乙] 发出 /ping 请求")
+                raise RuntimeError("本地模型服务未收到张三的请求")
+            print("[李四] 发出 /ping 请求")
             health = browser.get("/ping")
             answer = chat.result()
             assert health.status_code == answer.status_code == 200

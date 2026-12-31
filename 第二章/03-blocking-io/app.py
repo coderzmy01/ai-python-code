@@ -48,7 +48,7 @@ def build_app(base_url: str, mode: Mode, debug: bool, trace: Trace) -> FastAPI:
 
     app = FastAPI(lifespan=lifespan)
 
-    # 甲问能否换货。先拿订单，再把订单和问题一起交给模拟模型。
+    # 张三问能否换货。先拿订单，再把订单和问题一起交给模拟模型。
     @app.post("/chat")
     async def chat(order_id: str, question: str) -> dict[str, str]:
         # 让 asyncio 告警里带上请求标识，便于跟这一段日志对照。
@@ -65,7 +65,7 @@ def build_app(base_url: str, mode: Mode, debug: bool, trace: Trace) -> FastAPI:
         trace.record("model.end")
         return {"order": order, "reply": reply}
 
-    # 乙不查订单，也不访问模型。记录刚进入路由的时间。
+    # 李四不查订单，也不访问模型。记录刚进入路由的时间。
     @app.get("/ping")
     async def ping(probe: str) -> dict[str, str]:
         trace.record(f"{probe}.enter")

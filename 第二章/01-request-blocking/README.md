@@ -1,6 +1,6 @@
 # 2.1 大模型响应慢，为什么连其他接口也跟着慢？
 
-甲请求 `/chat`，乙只访问 `/ping`。换两种方式模拟同样长的等待，看看乙能否先收到响应。服务使用 Python 3.12+、FastAPI 和 Uvicorn。固定为 `LLM_MODE=mock`，无需 API Key、容器或前端构建工具。
+张三请求 `/chat`，李四只访问 `/ping`。换两种方式模拟同样长的等待，看看李四能否先收到响应。服务使用 Python 3.12+、FastAPI 和 Uvicorn。固定为 `LLM_MODE=mock`，无需 API Key、容器或前端构建工具。
 
 ## 启动
 
@@ -17,10 +17,10 @@ Uvicorn 启动时加载 `src/service_lab/app.py`，找到命令中冒号后面�
 ## 在页面上看响应顺序
 
 1. 点「读完回答」。浏览器发出 `POST /chat`，FastAPI 根据 `@app.post("/chat")` 调用 `chat()`，再把返回的字典转成 JSON。页面显示三段回答。点「只读第一段」会传入 `stop=true`。两次结束后当前占用都应为 0。
-2. 保持「乙晚 200 ms」，点「运行两轮对照」。页面先发 `POST /chat?wait=blocking`，计时器到点就发 `GET /ping`，不用等甲返回。两条都完成后，页面把甲的参数换成 `wait=async`，重复实验。
-3. 看终端中 `[乙] 进入 ping()` 的位置。第一轮在甲等待结束之后，第二轮在等待期间。再把乙的延迟换成 800 或 1200 毫秒，观察哪一轮的等待时间明显缩短。
+2. 保持「李四晚 200 ms」，点「运行两轮对照」。页面先发 `POST /chat?wait=blocking`，计时器到点就发 `GET /ping`，不用等张三收到回答。两条都完成后，页面把张三的参数换成 `wait=async`，重复实验。
+3. 看终端中 `[李四] 进入 ping()` 的位置。第一轮在张三等待结束之后，第二轮在等待期间。再把李四的延迟换成 800 或 1200 毫秒，观察哪一轮的等待时间明显缩短。
 
-每轮以甲发出请求为零点。图中起止时刻取整，耗时用浏览器的原始时间差计算，包含收取并解析 JSON 的时间。横条按相同刻度绘制，极短的响应至少显示 2 像素。保持标签页在前台，避免浏览器推迟计时器。如果提示「未重叠」，选 200 毫秒重跑。
+每轮以张三发出请求为零点。图中起止时刻取整，耗时用浏览器的原始时间差计算，包含收取并解析 JSON 的时间。横条按相同刻度绘制，极短的响应至少显示 2 像素。保持标签页在前台，避免浏览器推迟计时器。如果提示「未重叠」，选 200 毫秒重跑。
 
 对照实验会再发两次聊天请求，页面上半部分的借还计数会随之增加。刷新页面只请求首页和 `/stats`。如果改了 Python 源码，重启 Uvicorn 后再试，连接计数也会重新开始。
 
@@ -32,17 +32,17 @@ Uvicorn 启动时加载 `src/service_lab/app.py`，找到命令中冒号后面�
 base=http://127.0.0.1:8000
 for mode in blocking async; do
   echo "$mode"
-  curl -fsS -X POST "$base/chat?wait=$mode" -o /dev/null -w '甲  /chat  %{time_total}s\n' &
+  curl -fsS -X POST "$base/chat?wait=$mode" -o /dev/null -w '张三  /chat  %{time_total}s\n' &
   chat_pid=$!
   sleep 0.2
-  curl -fsS "$base/ping" -o /dev/null -w '乙  /ping  %{time_total}s\n'
+  curl -fsS "$base/ping" -o /dev/null -w '李四  /ping  %{time_total}s\n'
   wait "$chat_pid"
 done
 ```
 
 ## 对照源码
 
-- `src/service_lab/app.py` 在模块加载时创建池子，每次调用 `chat()` 时创建回答列表。`time.sleep(1.5)` 故意阻塞事件循环所在的线程，`await asyncio.sleep(1.5)` 让甲暂停。两处都在借连接之前。浏览器向本机发送真实 HTTP 请求，后端用休眠模拟模型延迟，无法据此评估真实模型的速度。
+- `src/service_lab/app.py` 在模块加载时创建池子，每次调用 `chat()` 时创建回答列表。`time.sleep(1.5)` 故意阻塞事件循环所在的线程，`await asyncio.sleep(1.5)` 暂停张三的聊天任务。两处都在借连接之前。浏览器向本机发送真实 HTTP 请求，后端用休眠模拟模型延迟，无法据此评估真实模型的速度。
 - `src/service_lab/streaming.py` 和 `src/service_lab/pool.py` 沿用 1.3 的回答流和连接池，保存在本节目录内，可独立运行。`conn-1` 等表示模拟借用的编号。
 - `src/service_lab/index.html` 的 `ask()` 读取单次回答，`compare()` 先后发起两个有重叠的请求，`timed()` 用同一个浏览器时钟记录每轮时间。这里是后端逐段读、前端一次收齐。`stop=true` 模拟后端已收到停止信号。浏览器断连与上游取消留到第三章。
 
@@ -54,9 +54,9 @@ done
 uv run python examples/sdk_wait.py
 ```
 
-`LLM_MODE=mock`。脚本用 FastAPI 的 `TestClient` 把两条请求交给同一个事件循环。模型 SDK 通过 HTTP 访问本机临时端口，模拟上游在独立线程里等 1.5 秒再返回固定回答。等上游收到甲的问题后，脚本才会发起乙的健康检查。
+`LLM_MODE=mock`。脚本用 FastAPI 的 `TestClient` 把两条请求交给同一个事件循环。模型 SDK 通过 HTTP 访问本机临时端口，模拟上游在独立线程里等 1.5 秒再返回固定回答。等上游收到张三的问题后，脚本才会发起李四的健康检查。
 
-两轮都检查回答内容和 `/ping` 的结果。同步客户端直接在异步路由里等网络响应，甲拿到回答后乙才进入 `ping()`。换成异步客户端后，乙能在甲等回答期间进入。脚本按这两行日志对应的事件顺序做断言，不依赖固定耗时。
+两轮都检查回答内容和 `/ping` 的结果。同步客户端直接在异步路由里等网络响应，张三拿到回答后李四才进入 `ping()`。换成异步客户端后，李四能在张三等回答期间进入。脚本按这两行日志对应的事件顺序做断言，不依赖固定耗时。
 
 2026-12-19 核对了 [DeepSeek 的 Python 调用示例](https://api-docs.deepseek.com/zh-cn/)和 [OpenAI Python SDK 的异步用法](https://github.com/openai/openai-python#async-usage)。实验仅用兼容接口验证等待方式，不访问外部模型。
 
@@ -94,7 +94,7 @@ uv run pyright
 uv run pytest -v
 ```
 
-`tests/test_service.py` 验证路由参数、回答隔离、连接归还和两种等待方式下的执行顺序。最后两条用例在同一个事件循环里直接调用处理函数，检查乙执行时甲是否已经结束。真实 HTTP 往返耗时看页面，不用固定的毫秒数判定测试是否通过。
+`tests/test_service.py` 验证路由参数、回答隔离、连接归还和两种等待方式下的执行顺序。最后两条用例在同一个事件循环里直接调用处理函数，检查李四进入 `ping()` 时张三的任务是否已经结束。真实 HTTP 往返耗时看页面，不用固定的毫秒数判定测试是否通过。
 
 ## 技术资料
 

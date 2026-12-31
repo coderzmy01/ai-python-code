@@ -14,22 +14,22 @@ uv run python demo.py thread --debug
 uv run python demo.py async --debug
 ```
 
-三轮实验都用同一笔虚构订单。模拟服务收到订单请求后等 1 秒，收到模型请求后等 1.5 秒。它会核对传给模型的问题和订单，返回固定的换货答复。脚本会检查甲的订单和回答以及乙的每一次 `pong`。
+三轮实验都用同一笔虚构订单。模拟服务收到订单请求后等 1 秒，收到模型请求后等 1.5 秒。它会核对传给模型的问题和订单，返回固定的换货答复。脚本会检查张三的订单和回答以及李四的每一次 `pong`。
 
 | 参数 | `app.py` 里怎么查订单 | 先看哪两行 |
 | --- | --- | --- |
-| `before` | 在协程里直接调用同步 SDK | 「拿到订单」在「乙1 进入 ping()」之前 |
-| `thread` | 通过 `asyncio.to_thread()` 把同一个 SDK 交给工作线程 | 「乙1 收到 pong」在「拿到订单」之前，SDK 和事件循环的线程编号不同 |
-| `async` | 通过 `httpx.AsyncClient` 请求同一个 HTTP 接口 | 「乙1 收到 pong」在「拿到订单」之前，没有同步 SDK 的线程编号 |
+| `before` | 在协程里直接调用同步 SDK | 「拿到订单」在「李四-1 进入 ping()」之前 |
+| `thread` | 通过 `asyncio.to_thread()` 把同一个 SDK 交给工作线程 | 「李四-1 收到 pong」在「拿到订单」之前，SDK 和事件循环的线程编号不同 |
+| `async` | 通过 `httpx.AsyncClient` 请求同一个 HTTP 接口 | 「李四-1 收到 pong」在「拿到订单」之前，没有同步 SDK 的线程编号 |
 
-再看乙第二次请求。三轮实验中，模型调用一直用异步客户端，乙都应该在甲拿到模型回答前收到第二个 `pong`。比较线程编号时只看同一轮，每次运行都会重新启动服务。
+再看李四第二次请求。三轮实验中，模型调用一直用异步客户端，李四都应该在张三拿到模型回答前收到第二个 `pong`。比较线程编号时只看同一轮，每次运行都会重新启动服务。
 
 ## 读懂一次运行
 
 1. 先看 `app.py` 里的 `chat()` 和 `get_order()`。`before` 与 `thread` 调用的是同一个 `OrderSDK.get_order()`，只有执行这个方法的线程发生了变化。
-2. 再看 `demo.py` 里的 `run()`。甲和乙各有一个客户端，乙先预热连接，再单独访问一次。每次收到模拟服务的通知，乙等约 200 毫秒发出请求。`乙1` 和 `乙2` 表示同一个客户端在不同时间发出的两次请求。
-3. `local_servers.py` 启动单个 Uvicorn 实例和本地模拟服务。两个客户端、聊天服务、模拟服务在同一进程的不同线程里运行。甲乙通过真实的 TCP 连接访问同一个 FastAPI 事件循环。若乙错过了预定的探测时间，脚本会报错，重新跑一轮即可。
-4. `trace_log.py` 用 `time.perf_counter_ns()` 记下时间。左侧的毫秒数以甲发出请求为零点。各段耗时由原始时间差换算，打印时保留一位小数，跟直接相减可能相差 0.1 毫秒。优先比较事件顺序，各次的毫秒数会变。
+2. 再看 `demo.py` 里的 `run()`。张三和李四各有一个客户端，李四先预热连接，再单独访问一次。每次收到模拟服务的通知，李四等约 200 毫秒发出请求。`李四-1` 和 `李四-2` 表示同一个客户端在不同时间发出的两次请求。
+3. `local_servers.py` 启动单个 Uvicorn 实例和本地模拟服务。两个客户端、聊天服务、模拟服务在同一进程的不同线程里运行。张三和李四通过真实的 TCP 连接访问同一个 FastAPI 事件循环。若李四错过了预定的探测时间，脚本会报错，重新跑一轮即可。
+4. `trace_log.py` 用 `time.perf_counter_ns()` 记下时间。左侧的毫秒数以张三发出请求为零点。各段耗时由原始时间差换算，打印时保留一位小数，跟直接相减可能相差 0.1 毫秒。优先比较事件顺序，各次的毫秒数会变。
 
 本地模拟只验证请求处理顺序、客户端等待和返回内容，不能用来估算线上吞吐量或评价大模型回答质量。
 
@@ -38,9 +38,9 @@ uv run python demo.py async --debug
 本节脚本的 `--debug` 同时做了两件事。
 
 - `app.py` 在应用启动时打开 [asyncio 调试模式](https://docs.python.org/3.12/library/asyncio-dev.html#debug-mode)，把慢回调告警阈值设成 0.1 秒。`chat()` 为当前任务设置了 `chat-A1024` 这个名字。告警里的 `took` 记录这次执行耗时，完整请求可能经历多次暂停和恢复。环境较忙时也可能出现其他告警。
-- `demo.py` 在乙第一次发出请求前调用 `Trace.sample_loop()`。通过 [`sys._current_frames()`](https://docs.python.org/3.12/library/sys.html#sys._current_frames) 取得同一进程中事件循环线程的栈帧，再用 [`traceback.extract_stack()`](https://docs.python.org/3.12/library/traceback.html#traceback.extract_stack) 提取调用位置。输出仅保留 `app.py` 里的行号和代码。这段本地调试代码无法直接采集另一进程的调用栈。一次采样可能碰巧错过目标函数，单凭没采到某一行不能断定阻塞已经消失。
+- `demo.py` 在李四第一次发出请求前调用 `Trace.sample_loop()`。通过 [`sys._current_frames()`](https://docs.python.org/3.12/library/sys.html#sys._current_frames) 取得同一进程中事件循环线程的栈帧，再用 [`traceback.extract_stack()`](https://docs.python.org/3.12/library/traceback.html#traceback.extract_stack) 提取调用位置。输出仅保留 `app.py` 里的行号和代码。这段本地调试代码无法直接采集另一进程的调用栈。一次采样可能碰巧错过目标函数，单凭没采到某一行不能断定阻塞已经消失。
 
-想验证乙的等待跟调试开关有没有关系，可以再执行 `uv run python demo.py before`。这次只看客户端记录的发出、收到和总耗时。
+想验证李四的等待跟调试开关有没有关系，可以再执行 `uv run python demo.py before`。这次只看客户端记录的发出、收到和总耗时。
 
 ## 选读和验证
 

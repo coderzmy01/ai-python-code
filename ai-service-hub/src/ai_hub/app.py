@@ -38,9 +38,12 @@ async def forward(provider: LLMProvider, question: ChatRequest) -> AsyncIterator
 # 由启动脚本选好上游。验证台和聊天接口共用这个应用。
 def build_app(provider: LLMProvider) -> FastAPI:
     app = FastAPI(title="AI Service Hub")
+    # 只认本机域名，防止 DNS 重绑定把页面请求带到别的主机。
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    # 页面启动时读一次放内存，每次 /console 不用再读盘。
     page = Path(__file__).with_name("console.html").read_text(encoding="utf-8")
 
+    # 根路径直接跳到控制台，启动后点开地址就能用。
     @app.get("/", include_in_schema=False)
     async def home() -> RedirectResponse:
         return RedirectResponse("/console")

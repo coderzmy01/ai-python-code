@@ -45,7 +45,7 @@ def mock_upstream(upstream: Upstream, trace: Trace) -> Generator[str]:
             trace.record("order.sending")
             self.respond(ORDER)
 
-        # 先核实甲的问题和订单确实传了过来，再模拟等待模型回答。
+        # 先核实张三的问题和订单确实传了过来，再模拟等待模型回答。
         def do_POST(self) -> None:
             if self.path != "/model":
                 self.send_error(404)

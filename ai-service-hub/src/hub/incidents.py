@@ -13,12 +13,16 @@ from hub.benchmark import write_report
 from hub.db import Row
 
 
+# 在临时全栈环境里依次制造 8 个故障场景，把证据和答案写成工单。
 def collect(c: httpx.Client, wait: Callable[[Callable[[], bool]], None]) -> None:
+    # 从控制台页面里取出管理员令牌，后面调管理接口要用。
     match = re.search(r"initial\s*=\s*'([^']+)'", c.get("/console").text)
     assert match
     admin = {"X-Console": match[1]}
+    # 收集所有工单；log 负责自动编号并追加。
     cases: list[Row] = []
 
+    # 每张工单包含现象、排查面板、三个选项、正确答案和解释。
     def log(
         title: str, proof: Row, choices: list[str], answer: int, reason: str
     ) -> None:
@@ -33,9 +37,11 @@ def collect(c: httpx.Client, wait: Callable[[Callable[[], bool]], None]) -> None
             )
         )
 
+    # 演示应用的 Bearer 凭据。
     def app(name: str) -> dict[str, str]:
         return {"Authorization": "Bearer demo-" + name}
 
+    # 发一笔带默认模拟延迟的聊天请求，可覆盖任意字段或指定幂等键。
     def call(
         name: str = "aftercare-a", key: str = "", **opts: object
     ) -> httpx.Response:
@@ -51,6 +57,7 @@ def collect(c: httpx.Client, wait: Callable[[Callable[[], bool]], None]) -> None
             headers=app(name) | {"Idempotency-Key": key or uuid4().hex},
         )
 
+    # 按响应头里的业务编号查业务详情。
     def detail(r: httpx.Response, name: str = "aftercare-a") -> Row:
         rid = r.headers["X-Operation-ID"]
         data: Row = (
@@ -58,6 +65,7 @@ def collect(c: httpx.Client, wait: Callable[[Callable[[], bool]], None]) -> None
         )
         return data
 
+    # 只挑账务字段做面板，不把整份详情塞进页面。
     def bill(d: Row) -> Row:
         return dict(
             业务编号=d["rid"],
@@ -68,6 +76,7 @@ def collect(c: httpx.Client, wait: Callable[[Callable[[], bool]], None]) -> None
             已扣=d["cost"],
         )
 
+    # 场景一：同一个幂等键以 500 故障发两次，验证两次入站、两次尝试、只结算一笔。
     key = uuid4().hex
     a = call(key=key, mock_fault="500")
     b = call(key=key, mock_fault="500")
@@ -101,6 +110,7 @@ def collect(c: httpx.Client, wait: Callable[[Callable[[], bool]], None]) -> None
     ) as stream:
         stream.raise_for_status()
         next(stream.iter_lines())
+    # 等业务离开 processing 再查，避免读到还没收尾的中间状态。
     wait(lambda: detail(stream)["state"] != "processing")
     d = detail(stream)
     assert d["end_reason"] == "client_aborted"
@@ -116,8 +126,10 @@ def collect(c: httpx.Client, wait: Callable[[Callable[[], bool]], None]) -> None
         "响应头先到达，断开前已有正文。冻结与结算分开判断，实际用量等供应商回执确认。",
     )
 
+    # 场景三：上传改过条款的新手册并设为名单试用，验证只有名单内主管看到新版。
     docs = "/lab/documents/a"
 
+    # 查看企业 A 售后手册的当前状态和版本列表。
     def book() -> Row:
         x: Row = (
             c.get(docs, params={"library": "handbook"}, headers=admin)
@@ -126,20 +138,24 @@ def collect(c: httpx.Client, wait: Callable[[Callable[[], bool]], None]) -> None
         )
         return x
 
+    # 上传手册新版本，返回版本号。
     def upload(text: str, fault: bool = False) -> int:
         r = c.post(
             docs + "?library=handbook", headers=admin, json=dict(text=text, fault=fault)
         )
         return int(r.raise_for_status().json()["version"])
 
+    # 把 E17 条款里的「报错照片」改成「订单截图」，上传后等它就绪。
     v = upload(book()["current"].replace("报错照片", "订单截图"))
     wait(lambda: book()["versions"][0]["status"] == "ready")
+    # 设为试用版本，只允许 trainer 和 trainer2 两个主管读。
     c.post(
         f"{docs}/{v}/preview?library=handbook",
         headers=admin,
         json={"readers": ["trainer", "trainer2"]},
     ).raise_for_status()
 
+    # 用各自凭据检索 E17，看读到的版本和命中内容。
     def read(name: str) -> Row:
         r = c.post(
             "/v1/retrieve",
@@ -157,16 +173,18 @@ def collect(c: httpx.Client, wait: Callable[[Callable[[], bool]], None]) -> None
             "版本状态": {k: book()[k] for k in ["active", "preview", "readers"]},
             "独立检索": versions,
         },
-        ["仅指定人员在试用", "乙企业手册覆盖了甲企业", "旧版缓存未清除"],
+        ["仅指定人员在试用", "企业 B 的手册覆盖了企业 A 的手册", "旧版缓存未清除"],
         0,
         "独立检索没有使用对话缓存。就绪不等于全量发布，当前仅名单内主管读取试用版。",
     )
 
+    # 场景四和八：把主模型并发名额设为 1，制造「排队慢」和「上游首段慢」两种对照。
     route = dict(
         name="smart-chat", slots=1, targets=[dict(provider="mock", model="primary")]
     )
     c.post("/lab/routes", headers=admin, json=route).raise_for_status()
 
+    # 根据等待名额是否超过 300ms 判断主要原因，生成对应工单。
     def slow(s: Row) -> None:
         queued = s["stages"]["等待名额"] > 300
         log(
@@ -182,17 +200,20 @@ def collect(c: httpx.Client, wait: Callable[[Callable[[], bool]], None]) -> None
             + ("模型排队。" if queued else "上游首段。"),
         )
 
+    # 一个请求占住唯一名额，另一个晚 0.24 秒发出，前者等待名额会超过 300ms。
     with ThreadPoolExecutor(2) as pool:
         job = pool.submit(call, mock_chunk_ms=1100)
         time.sleep(0.24)
         delayed = detail(call())
         job.result().raise_for_status()
+    # 再发一个单请求但首段延迟 960ms 的调用，作为上游首段慢的对照。
     upstream = detail(call(mock_ttft_ms=960))
     assert (
         delayed["stages"]["等待名额"] > 300
         and upstream["attempts"][0]["first_ms"] > 800
     )
     slow(delayed)
+    # 场景五：触发审计延迟投递，结算已成功但审计事件暂时未送达。
     d = detail(call(mock_fault="audit", thread="complaint"))
     assert not d["audit"][0]["delivered"] and d["settlements"] == 1
     log(
@@ -206,6 +227,7 @@ def collect(c: httpx.Client, wait: Callable[[Callable[[], bool]], None]) -> None
         2,
         "账务事务已提交，审计未送达。按事件编号补投后再查会话，无需再次扣款。",
     )
+    # 场景六：把客服应用 RPM 设为 1，再请求触发应用限流，用销售请求成功作对比。
     policy = dict(rpm=1, libraries="handbook", can_read=True)
     c.post(
         "/lab/apps/a/aftercare-a/policy", json=policy, headers=admin
@@ -229,6 +251,7 @@ def collect(c: httpx.Client, wait: Callable[[Callable[[], bool]], None]) -> None
         0,
         "拒绝发生在应用限流阶段，未进入冻结。应先核对应用窗口，不能仅看企业余额。",
     )
+    # 场景七：上传带故障的版本，等它失败，验证未就绪版本不能发布。
     fault = upload("E17 请登记编号", True)
     wait(lambda: book()["versions"][0]["status"] == "failed")
     x = book()
@@ -243,6 +266,7 @@ def collect(c: httpx.Client, wait: Callable[[Callable[[], bool]], None]) -> None
         1,
         "重试已耗尽，未就绪的版本不能发布。重放前还需检查版本是否已过期。",
     )
+    # 把上游首段慢的工单补上，再把全部工单写入样例文件。
     slow(upstream)
     write_report(
         "incidents-mock.json",

@@ -1370,10 +1370,10 @@ async function runView() {
   if (!live && !data.team && app.tenant==='a') {
     h=card('周女士 · #1028　保修与报修',
       '<p>我上个月买的洗衣机出现 E17，还在保修期吗？如何登记维修？</p>'+
-      '<p class="sub">甲企业的售后 Agent 先识别诉求，再查模拟订单和已发布手册，核对保修条件，最后起草回复。每次调用单独预留和结算。</p>'+
+      '<p class="sub">企业 A 的售后 Agent 先识别诉求，再查模拟订单和已发布手册，核对保修条件，最后起草回复。每次调用单独预留和结算。</p>'+
       actions('<label>任务预算 <select id="runBudget"><option value="512">512 积分</option><option value="256">256 积分</option></select></label>'+
       check('breakRun','最后一步中断',false)+(tracking?'正在执行…':button('运行售后 Agent','startRun')))+
-      '<small>使用甲企业共享额度。取消会阻止后续调用，在途用量按回执核对。</small>');
+      '<small>使用企业 A 的共享额度。取消会阻止后续调用，在途用量按回执核对。</small>');
   }
   if(d) {
     const work=d.steps.map(s=>[esc(s.step),s.version?'v'+s.version:'—',s.attempts,

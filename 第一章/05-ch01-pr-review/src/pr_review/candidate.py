@@ -15,7 +15,7 @@ def parse_usage(meta: Metadata) -> TokenUsage:
     )
 
 
-# 对照 demo.py 的 show_replies() 看。甲先查快递，乙再问开票，服务一直在运行。
+# 对照 demo.py 的 show_replies() 看。张三先查快递，李四再问开票，服务一直在运行。
 class ChatService:
     # 执行 service = ChatService() 时，Python 会调用一次 __init__ 来初始化对象。
     def __init__(self) -> None:
@@ -44,7 +44,7 @@ class ChatService:
                     self.chunks.append(chunk.text)
                     # 保留最近一段的用量，本例只有末段才可能带回数字。
                     usage = chunk.usage
-                    # 比如甲传了 stop=True，读到单号后就跳出 for，不再读取第二段。
+                    # 比如张三传了 stop=True，读到单号后就跳出 for，不再读取第二段。
                     if request.stop:
                         break
             # 这里和 with 对齐，连接已经归还。join 按顺序拼接文字，原列表保持不变。

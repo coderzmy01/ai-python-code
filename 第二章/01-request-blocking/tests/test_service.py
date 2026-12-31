@@ -69,7 +69,7 @@ def test_fourth_user_can_finish(client: TestClient) -> None:
 
 
 # 直接在同一个事件循环里运行两个处理函数，排除浏览器和网络耗时。
-# 本测试关心乙执行时甲有没有结束。真实 HTTP 收包顺序另用页面观察。
+# 本测试检查李四进入 ping() 时，张三的任务是否已结束。真实 HTTP 收包顺序另用页面观察。
 @pytest.mark.parametrize(
     ("mode", "chat_finished"), [("blocking", True), ("async", False)]
 )
@@ -82,15 +82,15 @@ def test_can_ping_while_chat_waits(
     monkeypatch.setattr(server, "pool", pool)
 
     async def run_pair() -> None:
-        # 先把甲排进队列。sleep(0) 让测试暂停一次，给甲先开始的机会。
+        # 先让张三的任务排队。sleep(0) 暂停当前测试，让聊天任务先开始。
         first = asyncio.create_task(server.chat(wait=mode))
         await asyncio.sleep(0)
-        # 阻塞时直到甲返回才能走到这里。异步等待时，甲还没开始借连接。
+        # 阻塞时，张三的请求已经结束。异步等待时，张三的任务还没借连接。
         assert await server.ping() == {"message": "pong"}
         assert first.done() is chat_finished
         assert pool.total_acquired == (1 if chat_finished else 0)
 
-        # 等甲真正返回再结束测试，不能只顾着检查乙就取消甲的任务。
+        # 检查完李四的请求，也要等张三的任务完成再结束测试。
         reply = await first
         chunks = reply["chunks"]
         assert isinstance(chunks, list) and len(chunks) == 3
