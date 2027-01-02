@@ -15,7 +15,7 @@ def parse_usage(meta: Metadata) -> TokenUsage:
     )
 
 
-# 仍旧让同一个服务接待甲和乙。两次调用之间只保留需要跨请求使用的数据。
+# 仍旧让同一个服务接待张三和李四。两次调用之间只保留需要跨请求使用的数据。
 class ChatService:
     # 每创建一个 ChatService 对象，下面的初始化代码执行一次。
     def __init__(self) -> None:
@@ -26,7 +26,7 @@ class ChatService:
 
     # 调用方式保持不变。传入一家供应商和一次提问，返回拼好的回答与用量。
     def chat(self, provider: StreamProvider, request: Request) -> ChatResult:
-        # chunks 是这次调用的局部变量。即使甲读到一半报错，乙也会重新执行这一行。
+        # chunks 是这次调用的局部变量。即使张三读到一半报错，李四也会重新执行这一行。
         chunks: list[str] = []
         print(request.tenant, chunks)
         # 还没读到末段时，用量未知。没有发生异常时，日志里的 error 保持 None。
@@ -40,10 +40,10 @@ class ChatService:
                     chunks.append(chunk.text)
                     # 取最近一段附带的用量。提前停止时没有读到末段的统计。
                     usage = chunk.usage
-                    # 先保存已读的文字再跳出循环，所以甲仍能拿到第一段里的单号。
+                    # 先保存已读的文字再跳出循环，所以张三仍能拿到第一段里的单号。
                     if request.stop:
                         break
-            # join 按原顺序拼接本次读到的全部文字，乙的回答从开票步骤开始。
+            # join 按原顺序拼接本次读到的全部文字，李四的回答从开票步骤开始。
             return ChatResult(provider.provider_name, "".join(chunks), usage)
         except Exception as exc:
             # 日志只需要类型名，调用方还需要原异常，所以取名后继续抛出。

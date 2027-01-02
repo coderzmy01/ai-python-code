@@ -1,0 +1,16 @@
+{
+  "mode": "mock",
+  "created": "2026-12-29T01:47:33.493721+00:00",
+  "workers": 2,
+  "old": [
+    "10",
+    "9"
+  ],
+  "new": [
+    "33",
+    "35"
+  ],
+  "stream_done": true,
+  "finished_delta": 1,
+  "pool_per_db_per_process": 3
+}

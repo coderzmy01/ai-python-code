@@ -1,0 +1,68 @@
+# 本地模拟环境。真实调用单独运行 showcase.py，防止把宿主机凭据传给演示容器。
+x-env: &env
+  LLM_MODE: mock
+  HUB_IN_CONTAINER: '1'
+  HUB_REDIS: redis://redis:6379
+  HUB_PG: postgresql+asyncpg://hub:classroom@pg:5432/hub
+  HUB_MYSQL: mysql+aiomysql://hub:classroom@mysql:3306/hub?charset=utf8mb4
+x-runtime: &runtime
+  image: ${HUB_IMAGE:-sunday-hub31:local}
+  init: true
+  environment: *env
+  depends_on:
+    api: {condition: service_healthy}
+services:
+  provider:
+    <<: *runtime
+    depends_on:
+      mysql: {condition: service_healthy}
+    command: ["/opt/course/.venv/bin/python", "showcase.py", "--provider-only"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8310/openapi.json')"]
+      interval: 6s
+      retries: 15
+  api:
+    <<: *runtime
+    build: .
+    stop_grace_period: 140s
+    volumes: ["./samples:/opt/course/samples:ro"]
+    command: ["/opt/course/.venv/bin/python","showcase.py","--external-worker"]
+    environment:
+      <<: *env
+      HUB_WORKERS: ${HUB_WORKERS:-0}
+      HUB_MOCK_ORIGIN: http://provider:8310
+    depends_on:
+      provider: {condition: service_healthy}
+      pg: {condition: service_healthy}
+      mysql: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8310/ready')"]
+      interval: 6s
+      retries: 15
+  worker:
+    <<: *runtime
+    command: ["/opt/course/.venv/bin/celery","-A","hub.jobs:worker","worker","--concurrency","2","-Q","doc_ingest,outbox_sync,reconcile,dlq","--loglevel","WARNING","--without-gossip","--without-mingle"]
+  beat:
+    <<: *runtime
+    command: ["/opt/course/.venv/bin/celery","-A","hub.jobs:worker","beat","--schedule","/tmp/beat","--loglevel","WARNING"]
+  desk:
+    image: ${HUB_IMAGE:-sunday-hub31:local}
+    init: true
+    environment:
+      HUB_GATEWAY: http://api:8310
+      LLM_MODE: mock
+    command: ["/opt/course/.venv/bin/uvicorn","hub.desk:web","--host","0.0.0.0","--port","8312"]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8312/desk/cases')"]
+      interval: 3s
+      retries: 15
+  edge:
+    image: nginx:alpine
+    ports: ["127.0.0.1:${HUB_PORT:-8310}:80"]
+    volumes: ["./nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on:
+      api: {condition: service_healthy}
+      desk: {condition: service_healthy}

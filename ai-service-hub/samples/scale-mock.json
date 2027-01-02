@@ -1,0 +1,501 @@
+{
+  "mode": "mock",
+  "created": "2026-12-28T13:43:11.717298+00:00",
+  "groups": [
+    {
+      "mysql": {
+        "rows": 10000,
+        "offset_ms": 3.65,
+        "cursor_ms": 0.917,
+        "same_page": true,
+        "offset": {
+          "EXPLAIN": "-> Limit/Offset: 20/9980 row(s)  (cost=762 rows=0) (actual time=3..3 rows=20 loops=1)\n    -> Covering index lookup on scale_ledger using app_page (app='aftercare-a') (reverse)  (cost=762 rows=6028) (actual time=0.142..2.4 rows=10000 loops=1)\n"
+        },
+        "cursor": {
+          "EXPLAIN": "-> Limit: 20 row(s)  (cost=210 rows=2) (actual time=0.0165..0.0428 rows=20 loops=1)\n    -> Filter: ((scale_ledger.app = 'aftercare-a') and (scale_ledger.seq < 20))  (cost=210 rows=2) (actual time=0.0156..0.041 rows=20 loops=1)\n        -> Index range scan on scale_ledger using PRIMARY over (seq < 20) (reverse)  (cost=210 rows=20) (actual time=0.0136..0.0161 rows=20 loops=1)\n"
+        }
+      },
+      "pg": {
+        "chunks": 1000,
+        "tenants": 10,
+        "exact_ms": 0.836,
+        "exact_ids": [
+          43,
+          793,
+          593,
+          453,
+          903,
+          13,
+          293,
+          993,
+          673,
+          833
+        ],
+        "40": {
+          "ms": 1.297,
+          "found": 10,
+          "correct": 10,
+          "plan": [
+            {
+              "QUERY PLAN": "Limit  (cost=39.91..39.94 rows=10 width=12) (actual time=0.058..0.060 rows=10 loops=1)"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local hit=25"
+            },
+            {
+              "QUERY PLAN": "  ->  Sort  (cost=39.91..40.16 rows=100 width=12) (actual time=0.058..0.059 rows=10 loops=1)"
+            },
+            {
+              "QUERY PLAN": "        Sort Key: ((embedding <=> '[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5]'::vector))"
+            },
+            {
+              "QUERY PLAN": "        Sort Method: top-N heapsort  Memory: 25kB"
+            },
+            {
+              "QUERY PLAN": "        Buffers: local hit=25"
+            },
+            {
+              "QUERY PLAN": "        ->  Seq Scan on scale_chunks  (cost=0.00..37.75 rows=100 width=12) (actual time=0.002..0.048 rows=100 loops=1)"
+            },
+            {
+              "QUERY PLAN": "              Filter: (tenant = 3)"
+            },
+            {
+              "QUERY PLAN": "              Rows Removed by Filter: 900"
+            },
+            {
+              "QUERY PLAN": "              Buffers: local hit=25"
+            },
+            {
+              "QUERY PLAN": "Planning:"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local hit=1"
+            },
+            {
+              "QUERY PLAN": "Planning Time: 0.048 ms"
+            },
+            {
+              "QUERY PLAN": "Execution Time: 0.066 ms"
+            }
+          ]
+        },
+        "300": {
+          "ms": 0.933,
+          "found": 10,
+          "correct": 10,
+          "plan": [
+            {
+              "QUERY PLAN": "Limit  (cost=39.91..39.94 rows=10 width=12) (actual time=0.060..0.061 rows=10 loops=1)"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local hit=25"
+            },
+            {
+              "QUERY PLAN": "  ->  Sort  (cost=39.91..40.16 rows=100 width=12) (actual time=0.060..0.060 rows=10 loops=1)"
+            },
+            {
+              "QUERY PLAN": "        Sort Key: ((embedding <=> '[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5]'::vector))"
+            },
+            {
+              "QUERY PLAN": "        Sort Method: top-N heapsort  Memory: 25kB"
+            },
+            {
+              "QUERY PLAN": "        Buffers: local hit=25"
+            },
+            {
+              "QUERY PLAN": "        ->  Seq Scan on scale_chunks  (cost=0.00..37.75 rows=100 width=12) (actual time=0.003..0.050 rows=100 loops=1)"
+            },
+            {
+              "QUERY PLAN": "              Filter: (tenant = 3)"
+            },
+            {
+              "QUERY PLAN": "              Rows Removed by Filter: 900"
+            },
+            {
+              "QUERY PLAN": "              Buffers: local hit=25"
+            },
+            {
+              "QUERY PLAN": "Planning:"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local hit=1"
+            },
+            {
+              "QUERY PLAN": "Planning Time: 0.050 ms"
+            },
+            {
+              "QUERY PLAN": "Execution Time: 0.066 ms"
+            }
+          ]
+        },
+        "lexical": {
+          "found": 8,
+          "ms": 1.157,
+          "plan": [
+            {
+              "QUERY PLAN": "Bitmap Heap Scan on scale_chunks  (cost=8.89..35.03 rows=8 width=4) (actual time=0.011..0.024 rows=8 loops=1)"
+            },
+            {
+              "QUERY PLAN": "  Recheck Cond: (words @@ '''e17'''::tsquery)"
+            },
+            {
+              "QUERY PLAN": "  Filter: (tenant = 3)"
+            },
+            {
+              "QUERY PLAN": "  Rows Removed by Filter: 68"
+            },
+            {
+              "QUERY PLAN": "  Heap Blocks: exact=25"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local hit=27"
+            },
+            {
+              "QUERY PLAN": "  ->  Bitmap Index Scan on scale_chunks_words_idx  (cost=0.00..8.89 rows=76 width=0) (actual time=0.007..0.008 rows=76 loops=1)"
+            },
+            {
+              "QUERY PLAN": "        Index Cond: (words @@ '''e17'''::tsquery)"
+            },
+            {
+              "QUERY PLAN": "        Buffers: local hit=2"
+            },
+            {
+              "QUERY PLAN": "Planning:"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local hit=1"
+            },
+            {
+              "QUERY PLAN": "Planning Time: 0.067 ms"
+            },
+            {
+              "QUERY PLAN": "Execution Time: 0.030 ms"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "mysql": {
+        "rows": 100000,
+        "offset_ms": 25.035,
+        "cursor_ms": 1.107,
+        "same_page": true,
+        "offset": {
+          "EXPLAIN": "-> Limit/Offset: 20/99980 row(s)  (cost=5608 rows=0) (actual time=26.5..26.5 rows=20 loops=1)\n    -> Covering index lookup on scale_ledger using app_page (app='aftercare-a') (reverse)  (cost=5608 rows=44389) (actual time=0.136..24.1 rows=100000 loops=1)\n"
+        },
+        "cursor": {
+          "EXPLAIN": "-> Limit: 20 row(s)  (cost=209 rows=2) (actual time=0.0149..0.0208 rows=20 loops=1)\n    -> Filter: ((scale_ledger.app = 'aftercare-a') and (scale_ledger.seq < 20))  (cost=209 rows=2) (actual time=0.0142..0.0191 rows=20 loops=1)\n        -> Index range scan on scale_ledger using PRIMARY over (seq < 20) (reverse)  (cost=209 rows=20) (actual time=0.0123..0.0146 rows=20 loops=1)\n"
+        }
+      },
+      "pg": {
+        "chunks": 10000,
+        "tenants": 10,
+        "exact_ms": 1.005,
+        "exact_ids": [
+          5403,
+          6803,
+          8943,
+          6223,
+          9453,
+          9303,
+          9423,
+          3613,
+          43,
+          6593
+        ],
+        "40": {
+          "ms": 1.948,
+          "found": 10,
+          "correct": 8,
+          "plan": [
+            {
+              "QUERY PLAN": "Limit  (cost=120.23..152.06 rows=10 width=12) (actual time=0.312..0.951 rows=10 loops=1)"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local hit=3443"
+            },
+            {
+              "QUERY PLAN": "  ->  Index Scan using scale_chunks_embedding_idx on scale_chunks  (cost=120.23..3302.50 rows=1000 width=12) (actual time=0.311..0.950 rows=10 loops=1)"
+            },
+            {
+              "QUERY PLAN": "        Order By: (embedding <=> '[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5]'::vector)"
+            },
+            {
+              "QUERY PLAN": "        Filter: (tenant = 3)"
+            },
+            {
+              "QUERY PLAN": "        Rows Removed by Filter: 107"
+            },
+            {
+              "QUERY PLAN": "        Buffers: local hit=3443"
+            },
+            {
+              "QUERY PLAN": "Planning:"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local hit=1"
+            },
+            {
+              "QUERY PLAN": "Planning Time: 0.091 ms"
+            },
+            {
+              "QUERY PLAN": "Execution Time: 0.969 ms"
+            }
+          ]
+        },
+        "300": {
+          "ms": 2.438,
+          "found": 10,
+          "correct": 10,
+          "plan": [
+            {
+              "QUERY PLAN": "Limit  (cost=393.11..393.13 rows=10 width=12) (actual time=0.707..0.709 rows=10 loops=1)"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local hit=244"
+            },
+            {
+              "QUERY PLAN": "  ->  Sort  (cost=393.11..395.61 rows=1000 width=12) (actual time=0.707..0.708 rows=10 loops=1)"
+            },
+            {
+              "QUERY PLAN": "        Sort Key: ((embedding <=> '[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5]'::vector))"
+            },
+            {
+              "QUERY PLAN": "        Sort Method: top-N heapsort  Memory: 25kB"
+            },
+            {
+              "QUERY PLAN": "        Buffers: local hit=244"
+            },
+            {
+              "QUERY PLAN": "        ->  Seq Scan on scale_chunks  (cost=0.00..371.50 rows=1000 width=12) (actual time=0.004..0.631 rows=1000 loops=1)"
+            },
+            {
+              "QUERY PLAN": "              Filter: (tenant = 3)"
+            },
+            {
+              "QUERY PLAN": "              Rows Removed by Filter: 9000"
+            },
+            {
+              "QUERY PLAN": "              Buffers: local hit=244"
+            },
+            {
+              "QUERY PLAN": "Planning:"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local hit=1"
+            },
+            {
+              "QUERY PLAN": "Planning Time: 0.060 ms"
+            },
+            {
+              "QUERY PLAN": "Execution Time: 0.716 ms"
+            }
+          ]
+        },
+        "lexical": {
+          "found": 77,
+          "ms": 1.101,
+          "plan": [
+            {
+              "QUERY PLAN": "Bitmap Heap Scan on scale_chunks  (cost=16.50..272.03 rows=77 width=4) (actual time=0.070..0.257 rows=77 loops=1)"
+            },
+            {
+              "QUERY PLAN": "  Recheck Cond: (words @@ '''e17'''::tsquery)"
+            },
+            {
+              "QUERY PLAN": "  Filter: (tenant = 3)"
+            },
+            {
+              "QUERY PLAN": "  Rows Removed by Filter: 692"
+            },
+            {
+              "QUERY PLAN": "  Heap Blocks: exact=244"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local hit=246"
+            },
+            {
+              "QUERY PLAN": "  ->  Bitmap Index Scan on scale_chunks_words_idx  (cost=0.00..16.48 rows=769 width=0) (actual time=0.051..0.051 rows=769 loops=1)"
+            },
+            {
+              "QUERY PLAN": "        Index Cond: (words @@ '''e17'''::tsquery)"
+            },
+            {
+              "QUERY PLAN": "        Buffers: local hit=2"
+            },
+            {
+              "QUERY PLAN": "Planning:"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local hit=1"
+            },
+            {
+              "QUERY PLAN": "Planning Time: 0.068 ms"
+            },
+            {
+              "QUERY PLAN": "Execution Time: 0.267 ms"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "mysql": {
+        "rows": 1000000,
+        "offset_ms": 274.613,
+        "cursor_ms": 1.389,
+        "same_page": true,
+        "offset": {
+          "EXPLAIN": "-> Limit/Offset: 20/999980 row(s)  (cost=69757 rows=0) (actual time=351..351 rows=20 loops=1)\n    -> Covering index lookup on scale_ledger using app_page (app='aftercare-a') (reverse)  (cost=69757 rows=552235) (actual time=0.213..325 rows=1e+6 loops=1)\n"
+        },
+        "cursor": {
+          "EXPLAIN": "-> Limit: 20 row(s)  (cost=209 rows=2) (actual time=0.013..0.0178 rows=20 loops=1)\n    -> Filter: ((scale_ledger.app = 'aftercare-a') and (scale_ledger.seq < 20))  (cost=209 rows=2) (actual time=0.0124..0.0164 rows=20 loops=1)\n        -> Index range scan on scale_ledger using PRIMARY over (seq < 20) (reverse)  (cost=209 rows=20) (actual time=0.0105..0.0119 rows=20 loops=1)\n"
+        }
+      },
+      "pg": {
+        "chunks": 100000,
+        "tenants": 10,
+        "exact_ms": 10.784,
+        "exact_ids": [
+          25353,
+          82273,
+          27973,
+          28713,
+          92893,
+          53833,
+          10073,
+          62273,
+          97523,
+          5403
+        ],
+        "40": {
+          "ms": 8.448,
+          "found": 10,
+          "correct": 9,
+          "plan": [
+            {
+              "QUERY PLAN": "Limit  (cost=150.98..183.35 rows=10 width=12) (actual time=3.628..6.024 rows=10 loops=1)"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local hit=506 read=1957"
+            },
+            {
+              "QUERY PLAN": "  ->  Index Scan using scale_chunks_embedding_idx on scale_chunks  (cost=150.98..32997.37 rows=10147 width=12) (actual time=3.627..6.022 rows=10 loops=1)"
+            },
+            {
+              "QUERY PLAN": "        Order By: (embedding <=> '[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5]'::vector)"
+            },
+            {
+              "QUERY PLAN": "        Filter: (tenant = 3)"
+            },
+            {
+              "QUERY PLAN": "        Rows Removed by Filter: 58"
+            },
+            {
+              "QUERY PLAN": "        Buffers: local hit=506 read=1957"
+            },
+            {
+              "QUERY PLAN": "Planning:"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local read=1"
+            },
+            {
+              "QUERY PLAN": "Planning Time: 0.060 ms"
+            },
+            {
+              "QUERY PLAN": "Execution Time: 6.043 ms"
+            }
+          ]
+        },
+        "300": {
+          "ms": 19.225,
+          "found": 10,
+          "correct": 10,
+          "plan": [
+            {
+              "QUERY PLAN": "Limit  (cost=732.32..764.12 rows=10 width=12) (actual time=17.316..17.627 rows=10 loops=1)"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local hit=1475 read=5965"
+            },
+            {
+              "QUERY PLAN": "  ->  Index Scan using scale_chunks_embedding_idx on scale_chunks  (cost=732.32..32997.37 rows=10147 width=12) (actual time=17.314..17.624 rows=10 loops=1)"
+            },
+            {
+              "QUERY PLAN": "        Order By: (embedding <=> '[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5]'::vector)"
+            },
+            {
+              "QUERY PLAN": "        Filter: (tenant = 3)"
+            },
+            {
+              "QUERY PLAN": "        Rows Removed by Filter: 74"
+            },
+            {
+              "QUERY PLAN": "        Buffers: local hit=1475 read=5965"
+            },
+            {
+              "QUERY PLAN": "Planning:"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local read=1"
+            },
+            {
+              "QUERY PLAN": "Planning Time: 0.067 ms"
+            },
+            {
+              "QUERY PLAN": "Execution Time: 17.644 ms"
+            }
+          ]
+        },
+        "lexical": {
+          "found": 770,
+          "ms": 12.894,
+          "plan": [
+            {
+              "QUERY PLAN": "Bitmap Heap Scan on scale_chunks  (cost=80.54..2637.04 rows=788 width=4) (actual time=0.828..6.358 rows=770 loops=1)"
+            },
+            {
+              "QUERY PLAN": "  Recheck Cond: (words @@ '''e17'''::tsquery)"
+            },
+            {
+              "QUERY PLAN": "  Filter: (tenant = 3)"
+            },
+            {
+              "QUERY PLAN": "  Rows Removed by Filter: 6922"
+            },
+            {
+              "QUERY PLAN": "  Heap Blocks: exact=2439"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local hit=1 read=2443"
+            },
+            {
+              "QUERY PLAN": "  ->  Bitmap Index Scan on scale_chunks_words_idx  (cost=0.00..80.34 rows=7767 width=0) (actual time=0.616..0.616 rows=7692 loops=1)"
+            },
+            {
+              "QUERY PLAN": "        Index Cond: (words @@ '''e17'''::tsquery)"
+            },
+            {
+              "QUERY PLAN": "        Buffers: local hit=1 read=4"
+            },
+            {
+              "QUERY PLAN": "Planning:"
+            },
+            {
+              "QUERY PLAN": "  Buffers: local read=1"
+            },
+            {
+              "QUERY PLAN": "Planning Time: 0.086 ms"
+            },
+            {
+              "QUERY PLAN": "Execution Time: 6.398 ms"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

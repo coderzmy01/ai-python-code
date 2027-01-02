@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "first": 627.3000000007451,
+    "end": 1828.5,
+    "status": "已完成",
+    "request": {
+      "model": "smart-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "客户说机器显示 E17。帮我写两句话，先问他设备型号，再请他拍一张报错的照片。"
+        }
+      ],
+      "stream": true,
+      "mock_ttft_ms": 600,
+      "mock_chunk_ms": 1200,
+      "mock_fault": "none"
+    },
+    "last": "回答完成",
+    "state": "已完成",
+    "reply": "您好，请问您的设备型号是什么？\n麻烦您再拍一张显示 E17 的照片发给我。",
+    "firstDisplay": "0.63 秒",
+    "endDisplay": "1.83 秒"
+  },
+  {
+    "id": 2,
+    "first": 3009.800000000745,
+    "end": 4206.699999999255,
+    "status": "已完成",
+    "request": {
+      "model": "smart-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "客户说机器显示 E17。帮我写两句话，先问他设备型号，再请他拍一张报错的照片。"
+        }
+      ],
+      "stream": true,
+      "mock_ttft_ms": 3000,
+      "mock_chunk_ms": 1200,
+      "mock_fault": "none"
+    },
+    "last": "回答完成",
+    "state": "已完成",
+    "reply": "您好，请问您的设备型号是什么？\n麻烦您再拍一张显示 E17 的照片发给我。",
+    "firstDisplay": "3.01 秒",
+    "endDisplay": "4.21 秒"
+  },
+  {
+    "id": 3,
+    "first": 604.6000000014901,
+    "end": 4609.5,
+    "status": "已完成",
+    "request": {
+      "model": "smart-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "客户说机器显示 E17。帮我写两句话，先问他设备型号，再请他拍一张报错的照片。"
+        }
+      ],
+      "stream": true,
+      "mock_ttft_ms": 600,
+      "mock_chunk_ms": 4000,
+      "mock_fault": "none"
+    },
+    "last": "回答完成",
+    "state": "已完成",
+    "reply": "您好，请问您的设备型号是什么？\n麻烦您再拍一张显示 E17 的照片发给我。",
+    "firstDisplay": "0.60 秒",
+    "endDisplay": "4.61 秒"
+  },
+  {
+    "id": 4,
+    "first": 604.1999999992549,
+    "end": 1934.7999999970198,
+    "status": "已停止",
+    "request": {
+      "model": "smart-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "客户说机器显示 E17。帮我写两句话，先问他设备型号，再请他拍一张报错的照片。"
+        }
+      ],
+      "stream": true,
+      "mock_ttft_ms": 600,
+      "mock_chunk_ms": 4000,
+      "mock_fault": "none"
+    },
+    "last": "点击停止",
+    "state": "已停止",
+    "reply": "您好，请问您的设备型号是什么？",
+    "firstDisplay": "0.60 秒",
+    "endDisplay": "1.93 秒"
+  }
+]

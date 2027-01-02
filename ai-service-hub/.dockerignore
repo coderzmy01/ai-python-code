@@ -1,0 +1,10 @@
+*
+!pyproject.toml
+!uv.lock
+!src/
+!alembic_ai/
+!alembic_billing/
+!showcase.py
+!demo.py
+**/__pycache__
+**/.env*

@@ -74,17 +74,17 @@
   </section>
   <section id="compare">
     <h2>两个请求，谁先收到响应？</h2>
-    <p class="hint">甲先提问，模拟等待 1.5 秒。乙稍后访问 /ping。</p>
+    <p class="hint">张三先提问，模拟等待 1.5 秒。李四稍后访问 /ping。</p>
     <div class="row">
-      <select id="gap" aria-label="乙比甲晚多久发出请求" disabled>
-        <option value="200">乙晚 200 ms</option>
-        <option value="800">乙晚 800 ms</option>
-        <option value="1200">乙晚 1200 ms</option>
+      <select id="gap" aria-label="李四比张三晚多久发出请求" disabled>
+        <option value="200">李四晚 200 ms</option>
+        <option value="800">李四晚 800 ms</option>
+        <option value="1200">李四晚 1200 ms</option>
       </select>
       <button id="run" disabled>运行两轮对照</button>
     </div>
     <div id="rounds" aria-live="polite"></div>
-    <p class="hint" id="note">每轮从甲发出请求时开始计时。横条左端是发出时间，右端是收到响应的时间，粗体是这次请求的耗时。</p>
+    <p class="hint" id="note">每轮从张三发出请求时开始计时。横条左端是发出时间，右端是收到响应的时间，粗体是这次请求的耗时。</p>
   </section>
   <footer>对照实验也会借还连接。切换等待方式只影响 /chat，/ping 始终返回 pong。</footer>
 </main>
@@ -140,7 +140,7 @@
     row.querySelector('b').textContent = '等待中';
     const data = await request(path, method);
     const sample = {start, end:performance.now() - origin, data};
-    // 乙提前完成时立即显示它的结果，甲的那一行此时还标着「等待中」。
+    // 李四提前完成时立即显示它的结果，张三的那一行此时还标着「等待中」。
     draw(row, sample, Math.max(1600, sample.end));
     return sample;
   }
@@ -161,14 +161,14 @@
       '<div class="round" id="' + mode + '">' +
       '<div class="title"><h3>第 ' + (index + 1) + ' 轮<code>' + mode + '</code></h3>' +
       '<div class="result">待运行</div></div>' +
-      ['甲 /chat','乙 /ping'].map((label, i) =>
+      ['张三 /chat','李四 /ping'].map((label, i) =>
         '<div class="' + (i ? 'ping' : 'chat') + '">' +
         '<div class="period"><code>' + label + '</code><span></span><b>–</b></div>' +
         '<div class="axis"><i class="bar"></i></div></div>').join('') + '</div>'
     ).join('');
   }
 
-  // 甲发出去后不能立刻 await 它，否则乙永远要等甲结束才能发出。
+  // 张三发出去后不能立刻 await 它，否则李四永远要等张三结束才能发出。
   async function compare() {
     reset();
     const gap = Number(byId('gap').value);
@@ -176,11 +176,11 @@
     for (const mode of modes) {
       const panel = byId(mode);
       const result = panel.querySelector('.result');
-      result.textContent = '甲已发出';
+      result.textContent = '张三已发出';
       const origin = performance.now();
       const chat = timed(origin, '/chat?wait=' + mode, 'POST', panel.querySelector('.chat'));
       const ping = pause(gap).then(() => {
-        result.textContent = '乙已发出';
+        result.textContent = '李四已发出';
         return timed(origin, '/ping', 'GET', panel.querySelector('.ping'));
       });
 
@@ -199,7 +199,7 @@
       if (b.value.start >= a.value.end) {
         result.textContent = '未重叠，请重跑';
       } else {
-        result.textContent = b.value.end < a.value.end ? '乙先收到响应' : '甲先收到响应';
+        result.textContent = b.value.end < a.value.end ? '李四先收到响应' : '张三先收到响应';
       }
     }
   }

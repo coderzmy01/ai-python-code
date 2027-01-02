@@ -1,0 +1,1974 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Service Hub · 平台控制台</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --ink: #19283d;
+  --muted: #64758a;
+  --line: #dfe6ec;
+  --teal: #007568;
+  --mint: #e1f6ef;
+  --red: #b34923
+}
+
+* {
+  box-sizing: border-box
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #f3f6f9;
+  font: 15px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums
+}
+
+header,
+main {
+  margin-left: 220px
+}
+
+main {
+  padding: 30px clamp(18px, 3vw, 48px);
+  max-width: 1480px
+}
+
+aside {
+  background: #132539;
+  color: #dae4ef;
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 220px;
+  padding: 26px 16px;
+  display: flex;
+  flex-direction: column
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  font-weight: 650;
+  letter-spacing: -.5px;
+  font-size: 19px;
+  margin: 0 6px 32px
+}
+
+.logo svg {
+  width: 32px;
+  height: 32px
+}
+
+svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+nav button {
+  width: 100%;
+  border: 0;
+  text-align: left;
+  margin: 2px 0;
+  background: none;
+  color: #c1cfdd;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px
+}
+
+nav button:hover,
+nav button.on {
+  color: #89f4d7;
+  background: #1d414f
+}
+
+aside small {
+  color: #94aabb;
+  border-top: 1px solid #325064;
+  padding: 18px 10px 0;
+  margin-top: auto
+}
+
+header,
+.row,
+.spread,
+.actions,
+.pill,
+.metric,
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px
+}
+
+header,
+.spread {
+  justify-content: space-between
+}
+
+header {
+  background: white;
+  padding: 14px 3vw;
+  border-bottom: 1px solid var(--line)
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0
+}
+
+h1 {
+  font-size: 26px;
+  line-height: 1.35
+}
+
+h2 {
+  font-size: 18px;
+  margin-bottom: 16px
+}
+
+h3 {
+  font-size: 16px
+}
+
+p {
+  margin: 8px 0
+}
+
+small,
+.sub,
+label {
+  color: var(--muted);
+  font-size: 13px
+}
+
+code {
+  font: 13px ui-monospace, Menlo, monospace;
+  overflow-wrap: anywhere
+}
+
+.pill {
+  display: inline-flex;
+  gap: 6px;
+  border-radius: 30px;
+  background: var(--mint);
+  color: var(--teal);
+  font-size: 13px;
+  padding: 4px 11px;
+  font-weight: 550
+}
+
+.pill:before {
+  content: "";
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: currentColor
+}
+
+.warn {
+  background: #fff0df;
+  color: var(--red)
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid #cdd8e0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  max-width: 100%;
+  min-width: 0
+}
+
+button,
+select {
+  cursor: pointer
+}
+
+button:hover {
+  background: #eef6f7
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: default
+}
+
+button.primary {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: white;
+  font-weight: 550;
+  padding-inline: 19px
+}
+
+button.primary:hover {
+  background: #005e54
+}
+
+button.danger {
+  color: var(--red)
+}
+
+textarea {
+  resize: vertical;
+  width: 100%;
+  display: block;
+  margin: 8px 0 12px;
+  min-height: 90px
+}
+
+input[type=checkbox] {
+  accent-color: var(--teal)
+}
+
+input[type=number] {
+  width: 90px
+}
+
+section {
+  min-width: 0;
+  background: white;
+  box-shadow: 0 2px 4px #19283d04;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  margin-top: 18px;
+  overflow-wrap: anywhere
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 20px
+}
+
+.actions,
+.spread {
+  flex-wrap: wrap
+}
+
+.actions {
+  margin-top: 14px
+}
+
+.answer {
+  padding: 19px;
+  background: #f3f8f9;
+  border-radius: 10px;
+  line-height: 1.9;
+  margin: 18px 0 10px;
+  white-space: pre-wrap;
+  min-height: 95px
+}
+
+.metric {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin: 16px 0 4px;
+  padding: 14px 0;
+  border-radius: 10px;
+  background: #f4f7fa;
+  text-align: center
+}
+
+.metric div+div {
+  border-left: 1px solid var(--line)
+}
+
+.metric b {
+  font-size: 21px;
+  display: block
+}
+
+.step {
+  display: flex;
+  gap: 12px;
+  position: relative;
+  padding: 11px 0
+}
+
+.step i {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  text-align: center;
+  background: var(--mint);
+  color: var(--teal);
+  font-style: normal;
+  font-weight: 600;
+  z-index: 1
+}
+
+.step i.fail {
+  background: #ffecdb;
+  color: var(--red)
+}
+
+.step:not(:last-child):after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 32px;
+  bottom: -14px;
+  border-left: 2px solid #dee6ee
+}
+
+.step small {
+  display: block
+}
+
+.step strong {
+  font-weight: 550
+}
+
+.line {
+  padding: 13px 0;
+  border-top: 1px solid var(--line)
+}
+
+.scroll {
+  overflow: auto
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 14px
+}
+
+td,
+th {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line)
+}
+
+th {
+  color: var(--muted);
+  font-weight: 500;
+  background: #f4f7fa
+}
+
+details {
+  margin-top: 14px
+}
+
+summary {
+  cursor: pointer;
+  color: var(--teal);
+  font-size: 14px
+}
+
+#notice {
+  color: var(--red);
+  background: #fff3e9;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 15px
+}
+
+#notice:empty,
+[hidden] {
+  display: none !important
+}
+
+#toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: #152638;
+  color: white;
+  box-shadow: 0 5px 15px #19283d33
+}
+
+#toast:empty {
+  display: none
+}
+
+@media(max-width:1060px) {
+  aside {
+    position: static;
+    width: 100%;
+    padding: 12px 18px 8px
+  }
+
+  .logo {
+    margin: 0 0 8px
+  }
+
+  .logo svg {
+    height: 26px;
+    width: 26px
+  }
+
+  nav {
+    display: flex;
+    overflow: auto
+  }
+
+  nav button {
+    flex: none;
+    width: auto;
+    white-space: nowrap;
+    padding: 8px 12px;
+    gap: 6px
+  }
+
+  aside small {
+    display: none
+  }
+
+  header,
+  main {
+    margin-left: 0
+  }
+
+  main {
+    padding-top: 20px
+  }
+}
+
+@media(max-width:760px) {
+  .grid {
+    display: block
+  }
+
+  section {
+    padding: 17px;
+    margin-top: 12px
+  }
+
+  main {
+    padding: 18px 12px
+  }
+
+  h1 {
+    font-size: 22px
+  }
+
+  header {
+    padding: 10px 12px
+  }
+
+  header .sub {
+    display: none
+  }
+
+  header select {
+    font-size: 14px
+  }
+
+  header .pill {
+    font-size: 11px
+  }
+
+  button,
+  select {
+    padding: 7px 9px
+  }
+
+  .metric b {
+    font-size: 18px
+  }
+
+  .metric small {
+    font-size: 12px
+  }
+}
+
+.duration {
+  display: grid;
+  grid-template-columns: 86px 1fr 78px;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 0
+}
+
+.duration>div {
+  background: #f1f5f7;
+  border-radius: 6px;
+  overflow: hidden
+}
+
+.duration i {
+  display: block;
+  background: #099988;
+  height: 9px;
+  min-width: 2px;
+  border-radius: 6px
+}
+
+.duration small:last-child {
+  text-align: right
+}
+
+.guide {
+  padding: 12px 0 14px
+}
+
+.guide div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 16px 0;
+  color: #45596e
+}
+
+.guide i {
+  font: 600 13px ui-monospace, monospace;
+  background: #e6f6f2;
+  color: #007568;
+  border-radius: 9px;
+  padding: 7px
+}
+
+.bars {
+  display: flex;
+  gap: 12px;
+  padding: 14px 4px 5px;
+  overflow: auto
+}
+
+.bars>div {
+  min-width: 49px;
+  flex: 1;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  gap: 6px;
+  font-size: 13px
+}
+
+.bars i {
+  display: block;
+  width: 76%;
+  max-width: 56px;
+  border-radius: 5px 5px 0 0;
+  background: #129e89
+}
+
+dialog {
+  border: 1px solid var(--line);
+  box-shadow: 0 28px 95px #19283d40;
+  max-width: min(620px, 94vw);
+  color: inherit;
+  width: 100%;
+  padding: 24px;
+  border-radius: 16px
+}
+
+dialog::backdrop {
+  background: #13273873
+}
+
+dialog form {
+  text-align: right;
+  margin-top: 14px
+}
+
+#secret {
+  display: block;
+  background: #eff6f6;
+  padding: 14px;
+  user-select: all
+}
+
+#targets input {
+  width: 95px
+}
+
+#targets input[data-field=model] {
+  width: 175px
+}
+
+.actions label input:not([type=checkbox]) {
+  display: block;
+  margin-top: 3px;
+  width: 156px;
+  color: var(--ink)
+}
+
+.actions {
+  align-items: flex-end
+}
+
+.actions input[type=number] {
+  max-width: 115px
+}
+
+#rid,
+#query {
+  width: min(340px, 72vw)
+}
+
+#parts p,
+#hits td:first-child {
+  white-space: normal;
+  min-width: 120px;
+  max-width: 32em
+}
+
+#access {
+  padding: 8px 12px;
+  background: #f5f9fb;
+  border-radius: 8px
+}
+
+#access input {
+  font-size: 13px;
+  width: 100%
+}
+
+#library {
+  width: 86px;
+  padding: 4px;
+  font-size: 13px
+}
+
+#app {
+  max-width: 40vw
+}
+
+#model {
+  padding: 5px 8px;
+  font-size: 13px
+}
+
+.darktext {
+  color: #b74c30
+}
+
+header {
+  flex-wrap: wrap
+}
+
+@media(max-width:760px) {
+  header .row {
+    gap: 4px
+  }
+
+  header button {
+    font-size: 12px
+  }
+
+  #app {
+    max-width: 36vw
+  }
+
+  .actions label input:not([type=checkbox]) {
+    width: 132px
+  }
+
+  #mode {
+    font-size: 10px;
+    padding: 4px 6px
+  }
+
+  .actions {
+    gap: 8px
+  }
+
+  .metric b {
+    font-size: 16px
+  }
+}
+
+@media(max-width:760px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px
+  }
+
+  nav button {
+    padding: 6px 0;
+    justify-content: center;
+    margin: 0;
+    font-size: 12px
+  }
+
+  nav svg {
+    display: none
+  }
+
+  #app {
+    max-width: 43vw
+  }
+}
+
+#deskLink {
+  font-size: 14px;
+  color: var(--teal);
+  font-weight: 600;
+  text-underline-offset: 4px
+}
+
+#comparison td {
+  white-space: normal;
+  min-width: 100px;
+  max-width: 26em
+}
+
+#comparison td:first-child {
+  min-width: 148px
+}
+
+#comparison summary {
+  margin: 16px 0
+}
+
+#quality:empty {
+  display: none
+}
+
+@media(max-width:760px) {
+  header {
+    row-gap: 8px
+  }
+
+  #deskLink {
+    font-size: 13px
+  }
+}
+
+.latency {
+  display: grid;
+  grid-template-columns: 145px minmax(0, 1fr) 78px;
+  align-items: center;
+  gap: 12px;
+  margin: 15px 0;
+  font-size: 14px
+}
+
+.latency div {
+  background: #f0f4f6;
+  border-radius: 5px
+}
+
+.latency i {
+  display: block;
+  background: #008877;
+  height: 12px;
+  border-radius: 5px
+}
+
+.latency strong {
+  text-align: right
+}
+
+@media(max-width:760px) {
+  .latency {
+    grid-template-columns: 96px minmax(0, 1fr) 66px;
+    gap: 7px;
+    font-size: 12px
+  }
+}
+aside{overflow:auto}
+.metric:has(> div:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){
+ .metric:has(> div:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}
+ .metric div:nth-child(3){border:0}
+ nav button{font-size:11.5px}
+}
+.runId{overflow-wrap:anywhere}
+.clue{padding:12px 0;border-top:1px solid #e4ebef}
+.clue td:last-child{white-space:normal;overflow-wrap:anywhere}
+.clue summary{color:#126864;font-weight:600;cursor:pointer}
+#notes{min-height:78px}
+</style></head>
+<body>
+<aside><div class="logo"><svg viewBox="0 0 32 32" style="stroke:#6ef4c7;stroke-width:2.8"><path d="M16 3 29 10 16 17 3 10Z M3 16l13 7 13-7M3 22l13 7 13-7"/></svg>AI Service Hub</div>
+<nav id="nav"></nav><small><span id="env">本地实验环境<br>仅使用模拟积分</span></small></aside>
+<header><div class="row"><span id="mode" class="pill">LLM_MODE=__MODE__</span><a id="deskLink" href="/desk">售后工作台 ↗</a></div><div class="row"><span class="sub">当前应用</span><select id="app" aria-label="当前应用"></select><button id="identity">身份</button></div></header>
+<main>
+<div class="spread"><h1 id="title">在线体验</h1><div class="row"><label id="ranges" hidden><select id="days"><option value="1">今天</option><option value="7">近 7 天</option><option value="30">近 30 天</option><option value="90">近 90 天</option></select></label><button id="refresh">刷新记录</button></div></div>
+<div id="notice" role="alert"></div>
+<div id="chat" class="grid">
+<section id="editor">
+<div class="spread"><h3>AI 帮我回复</h3><select id="model" aria-label="调用模型"></select></div>
+<p class="sub" id="apphint"></p>
+<textarea id="question" aria-label="客服消息">客户说机器显示 E17，帮我写两句话。</textarea>
+<div class="spread">
+<label><input type="checkbox" id="knowledge"> 查询知识库 <input id="library" aria-label="知识库标识" value="manual"></label>
+<label><input type="checkbox" id="cache"> 允许缓存</label></div>
+<div class="actions"><label for="fault">模拟条件</label>
+<select id="fault"><option value="none">正常回答</option><option value="500">主模型接单前拒绝 · 500</option><option value="interrupt">第一句后中断</option><option value="429">主模型限流 · 429</option><option value="no_usage">完整回答但缺用量</option><option value="audit">暂停投递审计</option></select></div>
+<details id="timing"><summary>调整等待时间</summary><div class="actions">
+<label>首段 <input id="ttft" type="number" min="0" max="8000" value="400"> ms</label>
+<label>间隔 <input id="gap" type="number" min="0" max="8000" value="900"> ms</label></div></details>
+<details id="access"><summary id="sessionInfo">应用凭据</summary><div class="actions"><input id="appKey" type="password" placeholder="应用密钥，留空沿用"><input id="memberKey" type="password" placeholder="成员密钥，留空取消"><button data-cmd="bind">使用凭据</button></div></details>
+<div class="answer" id="answer">回复草稿会显示在这里。</div>
+<div id="time" class="sub">发起、首段和结束时间由浏览器记录。</div>
+<div class="actions"><button class="primary" id="send">生成回复</button><button id="stop" class="danger" disabled>停止生成</button><button id="repeat" disabled>同键重发</button></div>
+</section><section id="trace"></section></div>
+<div id="other"></div>
+<div id="history"></div>
+<div id="toast" role="status"></div>
+</main>
+<dialog id="login"><h2>管理身份</h2><p class="sub">平台管理员或企业管理员的凭据仅在当前页面使用。</p><div class="actions"><input id="adminKey" type="password" placeholder="管理员凭据"><button class="primary" id="connect">进入控制台</button></div><p id="authError" class="darktext"></p></dialog>
+<dialog id="popup"><h2>请立即保存凭据</h2><p>关闭后无法再次查看完整密钥。</p><code id="secret"></code><form method="dialog"><button>已保存</button></form></dialog>
+<dialog id="detail"><div id="content"></div><form method="dialog"><button>关闭</button></form></dialog>
+<script>
+const $ = id => document.getElementById(id),
+  esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const names = ['数据概览', '在线体验', '模型管理', '企业与应用', '知识库', '用量与账单', '调用记录', '实验中心','Agent 任务','故障工单'];
+const icons = ['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z', 'M4 4h16v13H9l-5 4ZM8 9h8M8 13h5',
+  'M12 2 22 8v9l-10 5-10-5V8zM2 8l10 5 10-5M12 13v9',
+  'M4 21V4h10v17M14 10h6v11M2 21h20M8 8h2M8 12h2M8 16h2',
+  'M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 0-4-2-9 0ZM12 6v14', 'M3 5h18v15H3ZM3 10h18M7 15h4',
+  'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3', 'M8 3h8M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8', 'M4 6h6v5H4zM14 13h6v5h-6zM7 11v5h7M14 6h6M17 3v6', 'M3 4h18v16H3zM7 9h10M7 14h6'
+];
+const bills = {
+  processing: '处理中',
+  settled: '已结算',
+  free: '缓存免单',
+  pending_reconcile: '待核对',
+  released: '已释放'
+};
+const reasons = {
+  completed: '已完成',
+  queue_timeout: '排队超时',
+  connect_timeout: '连接超时',
+  first_timeout: '首段超时',
+  generation_timeout: '生成超时',
+  interrupted: '异常退出',
+  client_aborted: '客户端断开',
+  upstream_error: '上游中断'
+};
+const creds = {
+  'agent-a':'demo-agent-a',
+  'aftercare-a': 'demo-aftercare-a',
+  'aftercare-b': 'demo-aftercare-b',
+  support: 'demo-support',
+  sales: 'demo-sales',
+  service: 'demo-service',
+  trainer: 'demo-trainer',
+  trainer2: 'demo-trainer2',
+  trainer3: 'demo-trainer3'
+};
+const demoKeys = {
+  ...creds
+};
+let data, tab = 1,
+  app, controller, previous, selected = '',
+  timer, docTimer;
+const notice = e => $('notice').textContent = e?.message || e || '';
+const toast = text => {
+  clearTimeout(timer);
+  $('toast').textContent = text;
+  timer = setTimeout(() => $('toast').textContent = '', 3500)
+};
+const pill = (v, w = false) => '<span class="pill ' + (w ? 'warn' : '') + '">' + esc(v) + '</span>';
+const metric = items => '<div class="metric">' + items.map(([k, v]) => '<div><b>' + esc(v) +
+  '</b><small>' + esc(k) + '</small></div>').join('') + '</div>';
+const step = (label, info, w = false) => '<div class="step"><i class="' + (w ? 'fail' : '') + '">' + (w ?
+    '!' : '✓') + '</i><div><strong>' + esc(label) + '</strong><small>' + esc(info) +
+  '</small></div></div>';
+const card = (title, html) => '<section><h2>' + esc(title) + '</h2>' + html + '</section>';
+const table = (head, body) => '<div class="scroll"><table><thead><tr>' + head.map(h => '<th>' + esc(h) +
+  '</th>').join('') + '</tr></thead><tbody>' + body.map(row => '<tr>' + row.map(v => '<td>' + v +
+  '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+const button = (label, cmd) => '<button data-cmd="' + esc(cmd) + '">' + esc(label) + '</button>';
+
+const live = '__MODE__' === 'real',
+  initial = '__CONSOLE__';
+let admin = initial,
+  cursors = {}, page = 1,
+  days = 30,
+  filter = '',
+  library = 'manual',
+  company = '',
+  routeData, routeName = 'smart-chat';
+const member = {},
+  val = id => $(id).value.trim(),
+  q = encodeURIComponent;
+const options = (entries, v) => entries.map(([key, text]) => '<option value="' + esc(key) + '" ' + (key ===
+  v ? 'selected' : '') + '>' + esc(text) + '</option>').join('');
+const field = (id, title, v = '', type = 'text', extra = '') => '<label>' + esc(title) + '<input id="' + id +
+  '" type="' + type + '" value="' + esc(v) + '" ' + extra + '></label>';
+const check = (id, title, v) => '<label><input type="checkbox" id="' + id + '" ' + (v ? 'checked' : '') +
+  '> ' + esc(title) + '</label>';
+const actions = html => '<div class="actions">' + html + '</div>';
+
+function headers(path = '') {
+  if (path.startsWith('/lab/')) return {
+    'X-Console': admin
+  };
+  const id = $('app').value;
+  return {
+    Authorization: 'Bearer ' + (creds[id] || ''),
+    'X-Member-Key': member[id] || ''
+  }
+}
+async function call(path, body) {
+  const hdr = headers(path),
+    file = body instanceof FormData;
+  if (!file && body) hdr['Content-Type'] = 'application/json';
+  const r = await fetch(path, {
+    headers: hdr,
+    method: body ? 'POST' : 'GET',
+    body: file ? body : body ? JSON.stringify(body) : undefined
+  });
+  if (!r.ok) {
+    const error = await r.json().catch(() => ({}));
+    throw Error(error.detail || ('请求失败 · HTTP ' + r.status))
+  }
+  return r.json()
+}
+
+function trace(r) {
+  if (!r) return '<h2>请求详情</h2><p class="sub">发送一条客户消息，跟踪它从接入到结算的全过程。</p><div class="guide">' + ['验证应用与成员权限',
+      '检索已发布的资料', '选择可用模型并等待首段', '核对用量与账户变动'
+    ].map((x, i) => '<div><i>0' + (i + 1) + '</i>' + x + '</div>').join('') +
+    '</div><small>试试让主模型拒绝接单，再用同一业务键重发。能看到几次模型尝试，产生几笔账单？</small>';
+  const pending = r.state === 'pending_reconcile',
+    owner = data.apps.find(a => a.app === r.app);
+  let h = '<div class="spread"><h3>请求详情</h3>' + pill(r.state === 'processing' ? '处理中' : reasons[r
+      .end_reason] || '进程中断', r.end_reason !== 'completed') + '</div><code class="sub">' + esc(r.rid) +
+    '</code>';
+  h += metric([
+    ['客户端请求', r.requests?.length || '—'],
+    ['模型尝试', r.attempts.length],
+    ['实际结算', pending ? '待核对' : (r.state === 'settled' ? 1 : 0) + ' 笔']
+  ]);
+  h += step((owner?.title || r.app) + ' → ' + r.model, '配置 v' + (r.route_version ?? '—') + ' · ' + (r.actor ?
+    '成员 ' + r.actor : '应用调用'));
+  if (r.version) h += step('检索 ' + (r.library || 'manual') + ' · v' + r.version, r.sources.map(x => x.content)
+    .join(' / ') || '无匹配条目');
+  if (r.missing?.length) h += step('缺少依据', r.missing.join('、').toUpperCase(), true);
+  if (r.cache_hit) h += step('命中缓存', '直接返回，免收推理额度');
+  if (r.skipped?.length) h += step('熔断跳过', r.skipped.join('、'), true);
+  for (const a of r.attempts) h += step((a.provider || 'mock') + ' / ' + a.model + ' · ' + a.result, [a.http ?
+    'HTTP ' + a.http : '', a.first_ms != null ? '首段 ' + a.first_ms + ' ms' : '', a.ms != null ? '共 ' + a
+    .ms + ' ms' : ''
+  ].filter(Boolean).join(' · '), a.result !== '完成');
+  const price = r.price;
+  const bill = price && r.input_tokens != null ? '输入 ' + r.input_tokens + ' × ' + price.input_rate +
+    ' + 输出 ' + r.output_tokens + ' × ' + price.output_rate : r.tokens != null ? r.tokens + ' Token' : '用量未知';
+  h += step(bills[r.state] + (r.state === 'settled' ? ' · ' + r.cost + ' 积分' : ''), pending ? '仍冻结 ' + r
+    .reserved + ' 积分，需要用量凭证' : bill + ' · ' + ({
+      receipt: '供应商回执',
+      manual: '人工确认',
+      provider: '模型响应',
+      cache: '缓存'
+    } [r.usage_source] || '未确认用量'), pending);
+  if (r.audit?.length) h += '<div class="line sub">审计事件 · ' + (r.audit.every(a => a.delivered) ? '已投递' :
+    '等待投递') + '</div>';
+  const durations = [...['身份验证', '权限与路由', '等待缓存', '限流与预留', '授权检索', '等待名额'].filter(k => r.stages?.[k] != null)
+    .map(
+      k => [k, r.stages[k]]), ...r.attempts.filter(a => a.ms != null).map(a => [a
+      .model, a.ms
+    ])
+  ];
+  const total = durations.reduce((n, [, v]) => v + n, 0) || 1;
+  let offset = 0;
+  if (durations.length) h += '<div class="line"><strong>分段耗时</strong>　<small>服务端共 ' + esc(r.elapsed_ms ??
+    '—') + ' ms</small>' + durations.map(([k, v]) => {
+    const n = v * 100 / total,
+      bar = '<div class="duration"><small>' + esc(k) + '</small><div><i style="width:' + n +
+      '%;margin-left:' + offset + '%"></i></div><small>' + v + ' ms</small></div>';
+    offset += n;
+    return bar
+  }).join('') + '</div>';
+  if (r.requests?.length) h += '<details><summary>入站请求 · ' + r.requests.length + '</summary>' + r.requests
+    .map(inboundRow).join('') + '</details>';
+  if (r.audit?.length) h += '<details><summary>审计投递时间 · UTC</summary>' + r.audit.map(a => '<p><code>' + esc(a
+    .eid) + '</code></p><small>产生 ' + esc(a.occurred || '—') + '　投递 ' + esc(a.delivered_at || (a
+    .delivered ? '已投递' : '等待中')) + '</small>').join('') + '</details>';
+  if (r.adjustment?.note) h += '<p>核对凭证　' + esc(r.adjustment.note) + '</p>';
+  if (pending && !data.team) h += '<details><summary>凭供应商账单人工核对</summary>' + actions(field('amount', '确认积分',
+    '', 'number', 'min="0" max="' + r.reserved + '"') + field('evidence', '凭证编号或说明') + button('确认并留痕',
+    'adjust/' + r.rid)) + '</details>';
+  return h
+}
+
+function records(list) {
+  if (!list.length) return '<p class="sub">当前范围暂无记录。</p>';
+  return table(['发起时间', '操作编号', '模型', '尝试', '首段', '结果', '账务', '积分', ''], list.map(r => [
+    esc(new Date(r.created * 1000).toLocaleString('zh-CN', {
+      hour12: false
+    })), '<code>' + esc(r.rid.slice(0, 10)) + '</code>', esc(r.model), r.attempts.length, r.ttft_ms !=
+    null ? r.ttft_ms + ' ms' : '—',
+    pill(r.state === 'processing' ? '处理中' : reasons[r.end_reason] || '进程中断', r.end_reason !==
+      'completed'), bills[r.state],
+    ['pending_reconcile', 'processing'].includes(r.state) ? '—' : r.cost, button('详情', 'show/' + r.rid)
+  ]))
+}
+async function load(choice = $('app').value) {
+  const params = new URLSearchParams({
+    days,
+    page,before:page===1?0:cursors[page]||0,
+    state: filter,
+    app: choice
+  });
+  data = await call('/lab/overview?' + params);
+  if (!choice && data.apps.length) {
+    const first = data.apps.find(a => a.app === (tab===8?'agent-a':'aftercare-a')) || data.apps[0];
+    library = first.libraries.split(',')[0] || 'manual';
+    $('knowledge').checked = first.app === 'aftercare-a';
+    return load(first.app);
+  }
+  $('app').innerHTML = options(data.apps.map(a => [a.app, a.company + ' · ' + a.title]), choice);
+  app = data.apps.find(a => a.app === choice);
+  if (!app) {
+    tab = 3;
+    return
+  }
+  $('apphint').textContent = app.company + ' · ' + app.title + '　可用 ' + app.balance + ' 积分';
+  const routes = app.routes.split(',');
+  $('model').innerHTML = options(routes.map(x => [x, x]), $('model').value);
+  $('library').value = library;
+  $('access').open = !creds[choice] || !!(app.require_member && !member[choice]);
+  $('sessionInfo').textContent = (creds[choice] ? '应用凭据已就绪' : '需要应用凭据') + (member[choice] ? ' · 使用成员身份' :
+    '');
+}
+
+function bars(rows) {
+  const max = Math.max(...rows.map(r => +r.total), 1);
+  if (!rows.length) return '<p class="sub">这段时间没有调用。</p>';
+  return '<div class="bars">' + rows.map(x => '<div><b>' + x.total + '</b><i style="height:' + Math.ceil(106 *
+    x.total / max) + 'px"></i><small>' + esc(x.period.slice(-5)) + '</small></div>').join('') + '</div>'
+}
+
+function overview() {
+  const s = data.stats;
+  return card(app.title + ' · 最近 ' + days + ' 天', metric([
+      ['业务操作', s.total],
+      ['完整回答', s.complete],
+      ['缓存命中', s.hits]
+    ]) + metric([
+      ['首段 P95', s.p95 != null ? s.p95 + ' ms' : '—'],
+      ['已知 Token', s.tokens],
+      ['待核对', s.pending]
+    ]) + bars(data.trend) + '<small>按 UTC 汇总有调用的时段。首段分位数仅统计实际返回首段的请求。</small>') +
+    card('模型用量', table(['逻辑模型', '业务操作', 'Token', '积分', '已知采购成本 / 微元'], data.models.map(m => [esc(m.model), m
+      .total, m.tokens, m.cost, m.procurement
+    ]))) +
+    card('企业应用对比', table(['企业', '应用', '业务操作', '已扣积分', '待核对', ''], data.apps.map(a => {
+      const t = data.totals.find(t => t.app === a.app);
+      return [esc(a.company), esc(a.title), t?.total || 0, t?.cost || 0, t?.pending || 0, button('查看',
+        'switch/' + a.app)]
+    })))
+}
+
+function management() {
+  const teams = data.teams;
+  if (!teams.some(x => x.tenant === company)) company = app?.tenant || teams[0]?.tenant || '';
+  const selector = '<label>管理企业　<select id="company">' + options(teams.map(t => [t.tenant, t.title + ' · ' + t
+    .tenant
+  ]), company) + '</select></label>';
+  let html = data.team ? '' : card('开通企业', actions(field('slug', '企业标识') + field('companyTitle', '企业名称') +
+    field('credits', '初始积分', 100000, 'number') + button('开通', 'createTeam')));
+  if (!company) return html;
+  html = card('企业与应用', actions(selector + field('name', '应用名称') + button('创建应用', 'new')) + table(['应用', '标识',
+    '运行状态', '可读知识库', '到期日 UTC', ''
+  ], data.apps.filter(x => x.tenant === company).map(a => [esc(a.title), esc(a.app), pill(a.enabled ?
+    '启用' : '停用', !a.enabled), a.can_read ? esc(a.libraries) : '无权限', esc(a.expires?.slice(0, 10) ||
+    '长期'), button('管理', 'switch/' + a.app)]))) + html;
+  const team=teams.find(t=>t.tenant===company);
+  html+=card('企业共享额度',actions(field('monthly','月预算 · 留空不限',team.month_limit??'','number')+field('floor','优先应用保留积分',team.service_floor,'number')+button('保存预算','limits'))+
+    '<small>按 UTC 自然月统计预留日。已扣和未解冻部分同时占用预算。普通应用不得动用剩余预算和余额中的保留部分。</small>');
+  if (app && app.tenant === company) html += card(app.title + ' · 访问策略', actions(check('priority','优先应用',app.priority)+check('enabled', '启用应用', app
+      .enabled) + check('read', '可读知识库', app.can_read) + check('require', '强制成员凭据', app.require_member)) +
+    actions(field('budget', '累计预算 · 留空不限', app.budget ?? '', 'number') + field('rpm', 'RPM', app.rpm,
+      'number') + field('tpm', 'TPM', app.tpm, 'number')) +
+    actions(field('libs', '知识库标识', app.libraries) + field('aliases', '可调用模型', app.routes) + button('保存策略',
+      'policy')) +
+    '<p class="sub">多项用英文逗号分隔。应用和成员只能读取双方均获授权的资料。</p><details><summary>应用接入与密钥轮换</summary><p>API　<code>' +
+    esc(location.origin) + '/v1</code></p>' +
+    (!live && creds[app.app]?.startsWith('demo-') ? '<code>' + esc(creds[app.app]) + '</code>' : '') +
+    actions(field('expiry', '新密钥有效天数', 90, 'number') + button('轮换密钥', 'rotate')) + '</details>');
+  return html + card('企业成员', table(['姓名', '身份', '资料范围', ''], data.members.filter(m => m.tenant === company)
+      .map(m => [esc(m.title), esc(m.role), esc(m.libraries), m.enabled ? button('停用', 'disable/' + m.id) :
+        '已停用'
+      ])) +
+    actions(field('memberName', '成员姓名') +
+      '<label>身份 <select id="role"><option value="staff">员工</option><option value="trainer">主管试用</option><option value="admin">企业管理员</option></select></label>' +
+      field('scopes', '知识库', 'manual') + button('添加成员', 'invite')))
+}
+
+function targetRow(t = {}) {
+  const input = (key, v, typ = 'text') => '<input data-field="' + key + '" aria-label="' + key + '" type="' +
+    typ + '" value="' + esc(v) + '">';
+  return '<tr>' + [input('provider', t.provider || (live ? 'deepseek' : 'mock')), input('model', t.model ||
+    ''), ...['input_rate', 'output_rate', 'input_cost', 'output_cost'].map(k => input(k, t[k] ?? (k
+    .endsWith('rate') ? 1 : 0), 'number')), button('移除', 'remove')].map(x => '<td>' + x + '</td>').join(
+    '') + '</tr>'
+}
+async function models() {
+  if (data.team) return card('已授权模型', esc(app.routes));
+  routeData = await call('/lab/routes');
+  const {
+    routes,
+    providers
+  } = routeData;
+  const r = routes.find(x => x.name === routeName) || routes[0];
+  return card('模型路由', table(['逻辑模型', '策略', '版本', '运行 / 上限', '排队', '状态', ''], routes.map(t => [esc(t.name),
+      ({
+        order: '按顺序',
+        cost: '积分优先',
+        latency: '首段优先'
+      })[t.strategy], 'v' + t.version, t.running + ' / ' + t.slots, t.waiting, pill(t.enabled ? '启用' :
+        '暂停', !t.enabled), button('配置', 'route/' + t.name)
+    ]))) +
+    card(r.name + ' · 上游健康', table(['供应商', '实际模型', '熔断器', '连续失败', '冷却', '最近首段'], r.targets.map((t, i) => {
+      let a = r.health[i];
+      return [esc(t.provider), esc(t.model), pill(a.state, a.state !== 'Closed'), a.errors, a
+        .remaining + ' s', a.ms ? a.ms + ' ms' : '—'
+      ]
+    })) + '<p class="sub">已收到正文或执行结果不明时，停止切换。连接失败才尝试下一个目标。模拟服务还可以明确拒绝接单。</p>') +
+    card('发布路由版本', actions(field('routeName', '逻辑模型', r.name) + '<label>调度策略 <select id="strategy">' +
+        options([
+          ['order', '按顺序'],
+          ['cost', '积分优先'],
+          ['latency', '首段优先']
+        ], r.strategy) + '</select></label>' + check('active', '启用', r.enabled)) +
+      actions(['slots', 'timeout', 'threshold', 'cooldown', 'retries'].map((k, i) => field(k, ['并发上限',
+        '总超时 / 秒', '熔断阈值', '冷却 / 秒', '最多重试'
+      ][i], r[k], 'number')).join('')) +
+      '<div class="scroll"><table id="targets"><thead><tr>' + ['供应商', '实际模型', '输入积分', '输出积分', '输入微元',
+        '输出微元', ''
+      ].map(x => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>' + r.targets.map(targetRow).join(
+        '') + '</tbody></table></div><p class="sub">每 Token 计价。更换逻辑模型名可新增路由，需在应用中授权。原名称保存为新版本。</p>' +
+      actions(button('添加上游', 'target') + button('发布版本', 'saveRoute'))) +
+    card('外部服务', live ? table(['供应商', '服务端凭据', '连通性'], providers.map(p => [esc(p.name), p.configured ?
+      '已配置' : '未配置', p.configured ? button('查询模型列表', 'probe/' + q(p.name)) : '—'
+    ])) : '模拟环境已隔离外部调用。')
+}
+
+function inboundRow(x) {
+  return '<div class="line"><code>' + esc(x.request_id) + '</code><p>' + pill(({
+      accepted: '首次受理',
+      rejected: '未受理',
+      replay: '同键回放',
+      received: '已到达'
+    })[x.outcome] || x.outcome, x.outcome === 'rejected') + '　' + (x.status ? 'HTTP ' + esc(x.status) : '') +
+    ' ' + esc(x.reason) + '</p><small>' + esc(x.created) + ' UTC</small></div>'
+}
+async function diagnostics() {
+  const d = await call('/lab/diagnostics?' + new URLSearchParams({
+    app: app.app,
+    days
+  }));
+  const s = d.counts;
+  const blocked = list => table(['入站时间 UTC', 'HTTP', '原因', '请求编号'], list.map(x => [esc(x.created.replace(
+    'T', ' ').slice(0, 19)), x.status, esc(x.reason), button(x.request_id.slice(0, 10), 'show/' + x
+    .request_id)]));
+  const q = d.queue;
+  let h = card(app.title + ' · 故障排查', metric([
+      ['已识别请求', s.arrivals],
+      ['未受理', s.rejected],
+      ['同键回放', s.replay]
+    ]) +
+    actions(d.groups.map(g => pill((reasons[g.reason] || '中途终止') + ' ' + g.n, g.reason !== 'completed'))
+      .join('')) +
+    '<p class="sub">上方按入站请求统计。结束原因按业务操作统计，同键回放不会产生新账单。</p>' +
+    (d.rejected.length ? '<h3>最近未受理的请求</h3>' + blocked(d.rejected) : '') +
+    (d.unassigned.length ? '<details><summary>平台范围 · 未识别应用的拒绝请求</summary>' + blocked(d.unassigned) +
+      '</details>' : ''));
+  h += card('首段等待与排队', metric([
+      ['首段 P95', data.stats.p95 == null ? '—' : data.stats.p95 + ' ms'],
+      ['平均排队', q.avg_queue == null ? '—' : q.avg_queue + ' ms'],
+      ['排队 ≥ 250 ms', (q.waiting || 0) + ' / ' + q.timed]
+    ]) +
+    '<p class="sub">首段时间包含排队。优先检查排队较长的调用，再看实际模型首段和重试。旧记录缺失的分段不参与平均值。</p>' +
+    (d.slow.length ? table(['业务编号', '模型', '排队', '首段', '总耗时', ''], d.slow.map(r => [esc(r.rid.slice(0,
+      10)), esc(r.model), ...['queued', 'ttft', 'elapsed'].map(k => r[k] == null ? '—' : esc(r[k]) +
+        ' ms'), button('追踪', 'show/' + r.rid)
+    ])) : '<p>当前时段暂无可分析的调用。</p>') +
+    actions(button('检查并发与熔断', 'tab/2') + button('查看对照实验', 'tab/7')));
+  return h;
+}
+
+function qualityPanel(doc) {
+  const list = doc.versions.filter(v => v.status === 'ready' && v.encoder === 'local').map(v => [v.version,
+    'v' + v.version + (v.version === doc.active ? ' · 已发布' : '')
+  ]);
+  if (!list.length) return '<p>需要至少一份就绪的本地手册。</p>';
+  const target = list[0][0];
+  return '<h2>手册版本评测</h2><p class="sub">使用 ' + esc(app.company) + ' 的 20 个固定问题，比对新旧版本的检索依据。不会切换已发布版本。</p>' +
+    actions('<label>基准版本 <select id="baseline">' + options([
+        ['', '无'], ...list
+      ], list[1]?.[0] || '') + '</select></label><label>评测版本 <select id="candidate">' + options(list,
+      target) + '</select></label>' + button('运行对照', 'compareBook')) + '<div id="comparison"></div>'
+}
+async function compareBook() {
+  const target = $('comparison');
+  const candidate = val('candidate'),
+    baseline = val('baseline');
+  if (baseline === candidate) throw Error('请选择两个不同的手册版本');
+  target.textContent = '正在检索固定问题…';
+  try {
+    const d = await call('/lab/quality/' + app.tenant + '?version=' + q(candidate) + (baseline ?
+      '&baseline=' + q(baseline) : ''));
+    const versions = [d.baseline, d.current].filter(Boolean);
+    const pct = n => n == null ? '—' : (n * 100).toFixed(1) + '%';
+    const hit = g => pill(g.correct ? '符合' : '需复核', !g.correct) + '<p>' + esc(g.actual.join(' / ') ||
+      '无依据') + '</p>';
+    target.innerHTML = table(['手册', '用例通过', '精确率', '召回率', '正确拒答'], versions.map(v => ['v' + v.version, v
+        .passed + ' / ' + v.total, pct(v.precision), pct(v.recall), v.refusals + ' / ' + v.negatives
+      ])) +
+      '<small>精确率按命中片段统计，召回率按预期依据统计。仅覆盖内置手册的检索结果。</small>' +
+      '<details open><summary>查看每个问题的依据</summary>' + table(['问题', '预期依据', ...versions.map(v => 'v' + v
+        .version)], d.current.cases.map((g, i) => [esc(g.query), esc(g.expected.join('、') || '拒答'), ...
+        versions.map(v => hit(v.cases[i]))
+      ])) + '</details>';
+  } catch (e) {
+    target.textContent = '评测未完成';
+    throw e
+  }
+}
+async function openConsole() {
+  if(location.hash==='#runs')tab=8;
+  if(location.hash==='#incidents')tab=9;
+  await refresh();
+  const rid = new URLSearchParams(location.search).get('rid');
+  if (rid) await record(rid, true);
+}
+
+function docsView() {
+  return card(app.company + ' · 知识库', actions(field('lib', '知识库标识', library) + button('打开或新建', 'openLib') + (!
+        live && ['a', 'b'].includes(app.tenant) ? button('对比售后手册', 'openHandbook') : '')) +
+      '<p class="sub">当前库　' + esc(library) + '　·　首次提交时创建。每次提交会生成完整的新版本。</p>') +
+    '<section id="quality"></section>' + card('检索调试', actions(field('query', '问题', 'E17 和 E26 怎么处理？') +
+      button('查询', 'retrieve') + button(
+        '运行 5 个用例', 'evaluate')) + '<div id="hits"></div>') +
+    card('导入新版本', button('载入已发布全文', 'copyCurrent') + '<p class="sub">请在原有全文上编辑。提交后可指定试用人员，普通客服继续使用已发布版。</p>' +
+      '<input id="file" type="file" accept=".txt,.md,.pdf,.docx"><p class="sub">最多 4 MB、4 万字。先预览切片，确认后提交编辑框中的全文。</p><textarea id="manual" aria-label="资料全文">E17 请先登记序列号，再核对购买凭证。</textarea><div id="parts"></div>' +
+      actions((live ? '' : check('broken', '模拟向量化失败', false)) + button('提交新版本', 'upload'))) +
+    '<section id="versions"></section>'
+}
+const queryDoc = (query, debug = true) => call('/v1/retrieve', {
+  query,
+  library,
+  debug
+});
+async function debug() {
+  const s = await queryDoc(val('query'));
+  $('hits').innerHTML = '<p>' + pill(s.data.length ? '采用 ' + s.data.length + ' 段' : '没有足够依据', !s.data
+      .length) + '　v' + s.version + ' · ' + esc(s.encoder) + (s.missing.length ? '　缺少 ' + esc(s.missing
+      .join(' / ')) : '') + '</p>' +
+    table(['片段', '全文排名', '向量排名', '融合分', '判定'], s.candidates.map(t => [esc(t.content), t.ft ? t
+      .lexical_rank : '—', t.vector_rank, Number(t.score).toFixed(4), pill(t.reason, !t.accepted)
+    ]))
+}
+async function evaluate() {
+  if (live && !confirm('将检索五次，语义向量可能产生费用。继续吗？')) return;
+  const results = [];
+  for (const [question, want] of [
+      ['E17', ['e17']],
+      ['E17 和 E26 各怎么处理？', ['e17', 'e26']],
+      ['E99', []],
+      ['保修期多久？', library==='handbook'?['保修']:[]],
+      ['出差的住宿费怎么报销？', []]
+    ]) {
+    const s = await queryDoc(question, false),
+      found = s.data.map(t => t.content).join(' ').toLowerCase();
+    const pass = want.length ? want.every(c => found.includes(c)) : !found;
+    results.push([esc(question), want.join('、') || '无依据', s.data.length, pill(pass ? '符合' : '需复核', !pass)])
+  }
+  $('hits').innerHTML = '<p>按内置售后手册的预期对照当前版本</p>' + table(['问题', '预期', '命中段数', '结果'], results)
+}
+
+async function mixReport() {
+  if(live||data.team) return '';
+  const mix=await call('/lab/health/mix');
+  if(!mix.groups)return '';
+  return card('问题分布与企业隔离',table(['本轮问题','操作','模型尝试','缓存命中','积分','P50'],mix.groups.map(g=>[
+     esc(g.title),g.n,g.attempts,g.hits,g.cost,g.p50+' ms']))+
+     '<small>每组 8 笔独立业务，问题从冷缓存开始。跨企业同时检查双方引用。使用 <code>uv run --locked python verify.py --deploy</code> 重跑。</small>');
+}
+async function comparisonReport() {
+  if (live || data.team) return '';
+  const sample = await call('/lab/health/comparison');
+  const run =
+    '<p class="sub">在项目目录执行 <code>uv run --locked python verify.py --compare</code>。仅在隔离环境中运行，报告保存在 samples/comparison-mock.json。</p>';
+  if (!sample.groups) return card('并发与缓存对照', run);
+  const m = Math.max(...sample.groups.map(g => g.p95), 1);
+  return card('并发与缓存对照 · 完整响应 P95',
+    '<p class="sub">模拟环境 · ' + esc(new Date(sample.created).toLocaleString('zh-CN')) + ' · 每组 ' + sample
+    .rounds + ' 轮，每轮 ' + sample.concurrent + ' 个不同业务键询问同一问题。各轮使用不同问题，从冷缓存开始。</p>' +
+    sample.groups.map(g => '<div class="latency"><span>' + esc(g.title) + '</span><div><i style="width:' +
+      Math.max(1, 100 * g.p95 / m) + '%"></i></div><strong>' + esc(g.p95) + ' ms</strong></div>').join(
+    '') +
+    table(['方案', '操作', '模型尝试', '缓存命中', '扣除积分', 'P50', '最长排队'], sample.groups.map(g => [esc(g.title), g.n,
+      g.attempts, g.hits, g.cost, g.p50 + ' ms', g.max_queue + ' ms'
+    ])) +
+    '<p class="sub">等待模型名额和等待同一问题的缓存结果是两个阶段。此实验只比较相同问题下的调用次数和响应时间。</p>' + run)
+}
+
+let activeCase='';
+const solvedCases=new Set();
+function evidence(panel) {
+  const labels={request_id:'入站编号',outcome:'受理结果',status:'状态',created:'时间 UTC',
+    first_ms:'模型首段 ms',model:'模型',provider:'供应商',result:'结果',delivered:'已送达',
+    active:'已发布',preview:'试用中',readers:'名单',occurred:'产生时间',delivered_at:'送达时间',
+    progress:'进度',version:'版本',error:'最近错误',deliveries:'派发次数',summary:'文档摘要'};
+  const groups=Array.isArray(panel)?panel:[panel];
+  return groups.map(row=>table(['字段','取值'],Object.entries(row).filter(([k,v])=>v!=='').map(([k,v])=>[
+    esc(labels[k]||k),'<code>'+esc(v==null?'—':Array.isArray(v)?v.join('、'):v)+'</code>']))).join('');
+}
+async function incidentView() {
+  if(data.team || live) return card('练习环境','工单仅在本地模拟环境的平台管理员视图开放。');
+  const d=await call('/lab/health/incidents');
+  const hint='<small>隔离环境记录 · 不读写当前账本。使用 <code>uv run --locked python verify.py --incidents</code> 重新采集。</small>';
+  if(!d.cases) return card('等待采集',hint);
+  const item=d.cases.find(x=>x.code===activeCase);
+  if(!item) return card('客服与运营反馈　'+solvedCases.size+' / '+d.cases.length,
+    '<p class="sub">先选一张工单，查阅相关记录，再提交判断。进度仅保留在本页。</p>'+
+    d.cases.map(x=>'<div class="line spread"><div><small>'+esc(x.code)+'</small><br>'+esc(x.title)+'</div>'+
+    button(solvedCases.has(x.code)?'已解决 · 复查':'开始排查','incident/'+x.code)+'</div>').join('')+
+    '<p>'+esc(new Date(d.created).toLocaleString('zh-CN'))+'　'+hint+'</p>');
+  return card(item.code+'　'+item.title,actions(button('返回列表','incident')+button('重新排查','incident/'+item.code))+
+    '<p class="sub">选择证据，核对记录。每项数据来自同一次隔离演练。</p>'+
+    Object.entries(item.panels).map(([name,value])=>'<details class="clue"><summary>'+esc(name)+'</summary>'+evidence(value)+'</details>').join(''))+
+    card('你的判断','<textarea id="notes" placeholder="先记下排除其他原因的依据，例如业务编号、实际结算笔数或主要耗时。"></textarea>'+
+    item.choices.map((s,i)=>'<div class="line"><label><input name="answer" type="radio" value="'+i+'"> '+esc(s)+'</label></div>').join('')+
+    actions(button('核对判断','judge/'+item.code)+button('复制排查记录','copyCase'))+
+    '<p role="status" id="judgement"></p><small>只核对所选原因。排查笔记保留在当前工单，离开前可复制。</small>');
+}
+async function judge(id){
+  const a=document.querySelector('[name=answer]:checked');
+  if(!a) throw Error('请先选一个原因');
+  const result=await call('/lab/health/incidents?code='+q(id)+'&choice='+a.value);
+  if(id!==activeCase || !$('judgement'))return;
+  if(result.correct) solvedCases.add(id);
+  $('judgement').textContent=result.correct?'判断正确。'+result.reason:'还不能解释所有记录，换一项证据再看看。';
+}
+
+let focusedRun='', tracking='', lastReply=null;
+const runState = {running:'进行中',completed:'已完成',cancelled:'已取消',failed:'未完成'};
+async function runView() {
+  const info = await call('/lab/runs/'+app.tenant+'?run_id='+q(focusedRun));
+  const d=info.detail;
+  let h = '';
+  if (!live && !data.team && app.tenant==='a') {
+    h=card('周女士 · #1028　保修与报修',
+      '<p>我上个月买的洗衣机出现 E17，还在保修期吗？如何登记维修？</p>'+
+      '<p class="sub">企业 A 的售后 Agent 先识别诉求，再查模拟订单和已发布手册，核对保修条件，最后起草回复。每次调用单独预留和结算。</p>'+
+      actions('<label>任务预算 <select id="runBudget"><option value="512">512 积分</option><option value="256">256 积分</option></select></label>'+
+      check('breakRun','最后一步中断',false)+(tracking?'正在执行…':button('运行售后 Agent','startRun')))+
+      '<small>使用企业 A 的共享额度。取消会阻止后续调用，在途用量按回执核对。</small>');
+  }
+  if(d) {
+    const work=d.steps.map(s=>[esc(s.step),s.version?'v'+s.version:'—',s.attempts,
+      s.ms==null?'—':s.ms+' ms',s.tokens??'待核对',s.cost,pill(bills[s.state],s.state!=='settled'),button('查账','show/'+s.rid)]);
+    const output=lastReply?.id===d.run_id?lastReply.reply:null;
+    h+=card(d.title,
+      pill(runState[d.status],d.status!=='completed')+'　<small class="runId">'+esc(d.app)+'　'+esc(d.run_id)+'</small>'+
+      metric([['结算 / 预算 · 积分',d.cost+' / '+d.budget],['仍在冻结 · 积分',d.held],['已知 Token / 上限',d.used+' / '+d.token_limit],['操作数 / 上限',d.steps.length+' / '+d.call_limit]])+
+      table(['调用步骤','手册','尝试','耗时','Token','积分','状态',''],work)+
+      (d.status==='running' && d.app==='agent-a' && !live && !data.team ? actions(button('取消后续步骤','cancelRun/'+d.run_id)):'')+
+      (d.reason?'<p>'+esc(d.reason)+'</p>':'')+
+      (output?'<div class="answer">'+esc(output)+'</div>':'')+
+      '<p class="sub">查订单和独立检索不计入对话积分。历史回复可在最后一笔调用的详情中查看。</p>');
+  }
+  return h+card('本企业最近任务',info.recent.length?table(['发起时间 UTC','任务','应用','状态',''],info.recent.map(r=>[
+    esc(r.created.replace('T',' ').slice(0,19)),esc(r.title),esc(r.app),runState[r.status],button('查看','runDetail/'+r.run_id)])):'暂无任务');
+}
+async function startRun() {
+  if(tracking) return;
+  const fault=$('breakRun').checked;
+  const {run_id:id}=await call('/desk/agent/start?budget='+val('runBudget'),{});
+  focusedRun=tracking=id;
+  const paint=async()=>{
+    if(tab!==8||app.tenant!=='a'||focusedRun!==id)return;
+    const html=await runView();
+    if(tracking===id && tab===8 && app.tenant==='a' && focusedRun===id) $('other').innerHTML=html;
+  };
+  let timer;
+  try{
+    await paint();
+    timer=setInterval(()=>paint().catch(notice),800);
+    const r=await call('/desk/agent/'+id+'/execute?interrupt='+fault,{});
+    lastReply={id,reply:r.reply};
+  }finally{
+    clearInterval(timer); tracking='';
+    if(tab===8 && app.tenant==='a') await refresh();
+  }
+}
+
+async function experiments() {
+  if (live) return card('真实模式', '已关闭故障注入。请在独立模拟环境运行实验。');
+  const d = data.team ? {} : await call('/lab/health/drills');
+  const report = d.gateway ? table(['隔离实验', '最近一次通过的结果'], [
+    ['网关退出', '未发出 · ' + esc(bills[d.gateway.before_send]) + ' / 已发送 · ' + esc(bills[d.gateway
+      .after_send])],
+    ['Worker 被终止', '派发 ' + esc(d.worker.deliveries) + ' 次 · ' + esc(d.worker.status)],
+    ['PostgreSQL 停止', '审计' + (d.postgres.audit_recovered ? '已补齐' : '未完成') + ' · 结算 ' + esc(d.postgres
+      .settlements) + ' 笔'],
+    ['Redis 停止', 'HTTP ' + esc(d.redis.http) + ' · 新增 ' + esc(d.redis.new_bills) + ' 笔账单']
+  ]) + '<small>LLM_MODE=mock · ' + esc(d.clock) + '</small>' : '';
+  return card('单次故障 · 在在线体验中复现', ['500', 'interrupt', '429', 'no_usage', 'audit', 'slow'].map((f, i) =>
+      '<div class="line spread">' + ['主模型明确拒绝接单', '上游只返回第一句话', '主模型触发限流', '回答完整，供应商未报用量', '账务已提交，审计延迟投递',
+        '第二句延迟 6 秒，可手动停止'
+      ][i] + button('设置条件', 'fault/' + f) + '</div>').join('')) +
+    card('并发与任务', '<small>下列操作使用当前应用，记录会保留在演示账本。</small>' + actions(button('同时发送三次相同提问', 'race') + button(
+      '模拟知识处理失败', 'docfault') + button('恢复正常条件', 'reset')) + '<p id="raceResult"></p>') +
+    await comparisonReport() + await mixReport() + card('隔离故障演练', report +
+      '<p>在项目目录执行 <code>uv run --locked python verify.py --drills</code>，使用独立容器复现进程退出、缓存中断和审计恢复。结束后清理临时环境。</p>'
+    )
+}
+$('nav').innerHTML = names.map((n, i) => '<button data-cmd="tab/' + i +
+  '"><svg viewBox="0 0 24 24"><path d="' + icons[i] + '"/></svg>' + n + '</button>').join('');
+async function render() {
+  clearTimeout(docTimer);
+  $('title').textContent = names[tab];
+  $('chat').hidden = tab !== 1;
+  $('ranges').hidden = ![0, 5, 6].includes(tab);
+  $('days').value = days;
+  document.querySelectorAll('nav button').forEach((b, i) => b.classList.toggle('on', i === tab));
+  let h = '',
+    recent = '';
+  const list = data.records;
+  if (tab === 1) {
+    const record = selected ? await call('/v1/requests/' + selected) : null;
+    $('trace').innerHTML = trace(record);
+    recent = card('最近调用', records(list.slice(0, 5)))
+  } else if (tab === 0) {
+    h = overview();
+    if (!data.team) {
+      const health = await call('/lab/health');
+      h += card('运行状态', metric([
+          ['待投递审计', health.outbox],
+          ['文档处理中', health.building],
+          ['失败文档', health.failed]
+        ]) + actions(pill('Worker ' + (health.worker ? '近期在线' : '未收到心跳'), !health.worker) + pill('任务调度 ' +
+          (health.scheduler ? '正常' : '等待信号'), !health.scheduler)) +
+        '<p class="sub">按最近 40 秒内的定时任务执行情况判断。</p>' + table(['队列', '等待领取'], Object.entries(health.queues)
+          .map(([k, n]) => [esc(k), n])))
+    }
+  } else if (tab === 2) h = await models();
+  else if (tab === 3) h = management();
+  else if (tab === 4) h = docsView();
+  else if (tab === 5 || tab === 6) {
+    if (tab === 5) h = card(app.company + ' · 共享账户', metric([
+      ['企业可用', app.balance],
+      ['企业冻结', app.held],
+      ['本应用期间已扣', data.stats.cost]
+    ]) + (data.team ? '' : actions(button('核对回执并补投审计', 'reconcile'))));
+    else h = card('查询调用链', actions(field('rid', '业务编号或请求编号') + button('查询', 'lookup'))) +
+    await diagnostics();
+    recent = card(app.title + ' · 业务流水', actions('<label>账务状态 <select id="state">' + options([
+      ['', '全部'], ...Object.entries(bills)
+    ], filter) + '</select></label>') + records(list) + actions((page > 1 ? button('上一页', 'back') :
+      '') + ' 第 ' + page + ' 页 ' + (data.more ? button('下一页', 'next') : '')))
+  } else if(tab===8) h=await runView();
+  else if(tab===9) h=await incidentView();
+  else h = await experiments();
+  $('other').innerHTML = h;
+  $('history').innerHTML = recent;
+  if (tab === 4) await docs()
+}
+const docPath = (extra = '') => '/lab/documents/' + app.tenant + extra + '?library=' + q(library);
+
+function reveal(key) {
+  $('secret').textContent = key;
+  $('popup').showModal()
+}
+async function record(rid, navigate = false) {
+  if (!/^[a-f0-9]{32}$/.test(rid)) throw Error('请输入完整的业务或请求编号');
+  const r = await call('/lab/record/' + rid);
+  if (navigate && r.app) {
+    tab = 6;
+    await selectApp(r.app)
+  }
+  $('content').innerHTML = r.inbound ? '<h3>入站请求</h3>' + inboundRow(r.inbound) + '<p>未建立业务操作。</p>' : trace(
+      r) + '<details><summary>查看问题与回答</summary><p>' + esc(r.question) +
+    '</p><div class="answer">' + esc(r.answer) + '</div></details>';
+  $('detail').showModal()
+}
+
+function validateLib(name) {
+  if (!/^[a-z0-9_-]{1,32}$/.test(name)) throw Error('标识限 1 至 32 位小写字母、数字、下划线或短横线');
+  return name
+}
+async function selectApp(id) {
+  clearChat(); focusedRun='';
+  filter = '';
+  page = 1;
+  company = '';
+  library = data.apps.find(a => a.app === id)?.libraries.split(',')[0] || 'manual';
+  $('appKey').value = $('memberKey').value = '';
+  await load(id);
+  await render()
+}
+// 刷新进度只替换版本列表，保留尚未提交的手册文字。
+async function docs() {
+  const company = app.tenant,
+    doc = await call(docPath());
+  if (tab !== 4 || company !== app.tenant) return;
+  const picked = [...document.querySelectorAll('[name=reader]:checked')].map(el=>el.value);
+  const readers = picked.length ? picked : doc.readers || [];
+  const reviewerList = doc.reviewers.map(u=>'<label><input type="checkbox" name="reader" value="'+esc(u.id)+'" '+(readers.includes(u.id)?'checked':'')+'> '+esc(u.title)+'</label>').join('');
+  const audience = '<div class="actions"><strong>试用范围</strong>'+(reviewerList || '暂无获授权的培训主管')+'</div>';
+  if (!live && library === 'handbook' && ['a', 'b'].includes(company) && $('quality') && !$('comparison')
+    ?.hasChildNodes()) $('quality').innerHTML = qualityPanel(doc);
+  const status = {
+    ready: '就绪',
+    building: '处理中',
+    failed: '失败'
+  };
+  $('versions').innerHTML = '<h2>' + (doc.active ? '已发布 v' + doc.active : '尚未发布') + (doc.preview ?
+      '　主管试用 v' + doc.preview : '') +
+    '</h2>' + audience + (doc.preview ? actions(button('撤回试用','withdraw/'+doc.preview)) : '') + doc.versions.map(v => {
+      let actions = '';
+      if (v.status === 'failed') actions = button('修复并重放', 'replay/' + v.version);
+      if (v.status === 'ready' && v.version > doc.active && v.version >= doc.preview) {
+        if(reviewerList) actions = button('按名单试用', 'preview/' + v.version);
+        actions += button('全量发布', 'publish/' + v.version)
+      }
+      return '<div class="line"><b>v' + v.version + ' · ' + status[v.status] + ' ' + v.progress +
+        '%</b> · ' + esc(v.encoder) + ' · 派发 ' + v.deliveries + ' 次 ' + esc(v.error) + '<p>' + esc(v
+          .summary) + '</p><div class="actions">' + actions +
+        '</div></div>'
+    }).join('');
+  clearTimeout(docTimer);
+  if (doc.versions.some(v => v.status === 'building')) docTimer = setTimeout(() => docs().catch(
+    notice), 800)
+}
+async function refresh() {
+  await load();
+  await render()
+}
+
+function clearChat() {
+  previous = null;
+  selected = '';
+  $('repeat').disabled = true;
+  $('answer').textContent = '回复草稿会显示在这里。';
+  $('time').textContent = '';
+}
+async function run(repeat) {
+  if (controller) return;
+  notice('');
+  if (live && !confirm('本次请求可能把问题与检索资料发送给外部服务并产生费用。确认继续吗？')) return;
+  if (!repeat) previous = {
+    key: crypto.randomUUID(),
+    body: {
+      model: val('model'),
+      library: val('library'),
+      stream: true,
+      messages: [{
+        role: 'user',
+        content: $('question').value
+      }],
+      knowledge: $('knowledge').checked,
+      use_cache: $('cache').checked,
+      mock_fault: $('fault').value,
+      mock_ttft_ms: Number($('ttft').value),
+      mock_chunk_ms: Number($('gap').value)
+    }
+  };
+  if (!previous) return;
+  const start = performance.now(),
+    elapsed = () => Math.round(performance.now() - start);
+  controller = new AbortController();
+  $('app').disabled = $('refresh').disabled = $('send').disabled = $('repeat').disabled = true;
+  $('stop').disabled = false;
+  $('trace').innerHTML = '<h3>正在处理…</h3>';
+  $('answer').textContent = '';
+  $('time').textContent = '发起 0 ms · 等待首段';
+  selected = '';
+  let first = null,
+    state = '未完成',
+    end;
+  try {
+    const r = await fetch('/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        ...headers(),
+        'Content-Type': 'application/json',
+        'Idempotency-Key': previous.key
+      },
+      body: JSON.stringify(previous.body),
+      signal: controller.signal
+    });
+    if (!r.ok) {
+      const reason = (await r.json()).detail || r.statusText;
+      const traceId = r.headers.get('X-Request-ID');
+      throw Error(reason + (traceId ? ' · 请求编号 ' + traceId : ''));
+    }
+    selected = r.headers.get('X-Operation-ID');
+    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = '';
+    for (;;) {
+      const part = await reader.read();
+      if (part.done) break;
+      buffer += part.value;
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data:')) continue;
+        const value = line.slice(5).trim();
+        if (value === '[DONE]') {
+          state = '完成';
+          continue
+        }
+        const obj = JSON.parse(value);
+        if (obj.error) {
+          notice(obj.error.message);
+          continue
+        }
+        const delta = obj.choices[0].delta.content;
+        if (delta) {
+          first ??= elapsed();
+          $('answer').textContent += delta;
+          $('time').textContent = '发起 0 ms · 首段 ' + first + ' ms'
+        }
+      }
+    }
+  } catch (e) {
+    if (e.name === 'AbortError') state = '已停止';
+    else notice(e)
+  } finally {
+    end = elapsed();
+    $('time').textContent = '发起 0 ms · 首段 ' + (first === null ? '—' : first + ' ms') + ' · ' + state +
+      ' ' + end + ' ms' + (repeat ? ' · 同键回放' : '');
+    $('stop').disabled = true;
+    try {
+      if (state === '已停止') await new Promise(r => setTimeout(r, 180));
+      if (selected) await refresh();
+      else $('trace').innerHTML = trace(null)
+    } finally {
+      controller = null;
+      $('app').disabled = $('refresh').disabled = $('send').disabled = $('repeat').disabled = false
+    }
+  }
+}
+$('send').onclick = () => run(false).catch(notice);
+$('stop').onclick = () => controller?.abort();
+$('repeat').onclick = () => run(true).catch(notice);
+$('refresh').onclick = () => refresh().catch(notice);
+async function action(cmd, element) {
+  if (controller) return;
+  notice('');
+  const [kind, id] = cmd.split('/');
+  if (kind === 'tab') {
+    tab = Number(id);
+    if(tab!==9)activeCase='';
+    if(tab===8 && app?.tenant==='a' && data.apps.some(a=>a.app==='agent-a')) { $('app').value='agent-a'; library='handbook'; clearChat(); }
+    window.history.replaceState(null,'',location.pathname+(tab===9?'#incidents':tab===8?'#runs':''));
+    page = 1;
+    filter = '';
+    await refresh()
+  }
+  if(kind==='incident'){activeCase=id||''; await render()}
+  if(kind==='judge') await judge(id);
+  if(kind==='copyCase'){
+    await navigator.clipboard.writeText(activeCase+' '+$('other').querySelector('h2').textContent+'\n'+val('notes')+'\n'+$('judgement').textContent);
+    toast('已复制笔记')
+  }
+  if (kind==='startRun') await startRun();
+  if (kind==='runDetail') {focusedRun=id;await render()}
+  if (kind==='cancelRun') {await call('/desk/agent/'+id+'/cancel',{});await render()}
+  if (kind==='limits') {
+    await call('/lab/limits/'+company,{month_limit:val('monthly')?+val('monthly'):null,service_floor:+val('floor')});
+    await refresh();toast('企业预算已更新');
+  }
+  if (kind === 'fault') {
+    tab = 1;
+    $('fault').value = id === 'slow' ? 'none' : id;
+    $('gap').value = id === 'slow' ? 6000 : 900;
+    $('timing').open = id === 'slow';
+    $('cache').checked = false;
+    await render();
+    $('send').focus()
+  }
+  if (kind === 'new') {
+    const r = await call('/lab/apps/' + company + '?title=' + q(val('name')), {});
+    creds[r.app] = r.key;
+    reveal(r.key);
+    await selectApp(r.app)
+  }
+  if (kind === 'createTeam') {
+    const name = validateLib(val('slug'));
+    await call('/lab/tenants/' + name + '?title=' + q(val('companyTitle')) + '&credits=' + q(val(
+      'credits')), {});
+    company = name;
+    await refresh()
+  }
+  if (kind === 'switch') await selectApp(id);
+  if (kind === 'policy') {
+    const policy = {
+      enabled: $('enabled').checked,priority:$('priority').checked,
+      require_member: $('require').checked,
+      can_read: $('read').checked,
+      budget: val('budget') ? +val('budget') : null,
+      rpm: +val('rpm'),
+      tpm: +val('tpm'),
+      libraries: val('libs'),
+      routes: val('aliases')
+    };
+    await call('/lab/apps/' + app.tenant + '/' + app.app + '/policy', policy);
+    await selectApp(app.app);
+    toast('策略已更新')
+  }
+  if (kind === 'rotate' && confirm('旧密钥会立即失效。确认轮换吗？')) {
+    const r = await call('/lab/apps/' + app.tenant + '/' + app.app + '/rotate?days=' + q(val(
+      'expiry')), {});
+    creds[r.app] = r.key;
+    reveal(r.key);
+    await refresh()
+  }
+  if (kind === 'invite') {
+    const r = await call('/lab/members/' + company, {
+      title: val('memberName'),
+      role: val('role'),
+      libraries: val('scopes')
+    });
+    reveal(r.key);
+    await refresh()
+  }
+  if (kind === 'disable' && confirm('确认停用该成员的凭据吗？')) {
+    await call('/lab/members/' + company + '/' + id + '/disable', {});
+    await refresh()
+  }
+  if (kind === 'bind') {
+    const auth = await fetch('/v1/identity', {
+      headers: {
+        Authorization: 'Bearer ' + (val('appKey') || creds[app.app] || ''),
+        'X-Member-Key': val('memberKey')
+      }
+    });
+    const identity = await auth.json();
+    if (!auth.ok || identity.app !== app.app) throw Error(identity.detail || '密钥不属于当前应用');
+    if (val('appKey')) creds[app.app] = val('appKey');
+    member[app.app] = val('memberKey');
+    $('appKey').value = $('memberKey').value = '';
+    clearChat();
+    await refresh();
+    toast('凭据已应用于当前页面')
+  }
+  if (kind === 'route') {
+    routeName = id;
+    await render()
+  }
+  if (kind === 'target') $('targets').tBodies[0].insertAdjacentHTML('beforeend', targetRow());
+  if (kind === 'remove') element.closest('tr').remove();
+  if (kind === 'probe') {
+    const result = await call('/lab/providers/' + id + '/check', {});
+    toast('供应商响应 HTTP ' + result.status)
+  }
+  if (kind === 'saveRoute') {
+    const targets = [...$('targets').tBodies[0].rows].map(tr => Object.fromEntries([...tr.querySelectorAll(
+      'input')].map(i => [i.dataset.field, i.type === 'number' ? Number(i.value) : i.value.trim()])));
+    const body = {
+      targets,
+      name: val('routeName'),
+      strategy: val('strategy'),
+      enabled: $('active').checked
+    };
+    for (const k of ['slots', 'timeout', 'threshold', 'cooldown', 'retries']) body[k] = +val(k);
+    const r = await call('/lab/routes', body);
+    routeName = body.name;
+    await render();
+    toast('已发布 v' + r.version)
+  }
+  if (kind === 'show' || kind === 'lookup') await record(id || val('rid'));
+  if (kind === 'adjust') {
+    if (!val('amount') || val('evidence').length < 4) throw Error('请填写确认积分及至少四字的凭证说明');
+    if (!confirm('将按凭证结算并解除剩余冻结。确认继续吗？')) return;
+    await call('/lab/adjust/' + id, {
+      amount: +val('amount'),
+      note: val('evidence')
+    });
+    $('detail').close();
+    await refresh();
+    toast('已完成核对')
+  }
+  if(kind === 'copyCurrent') {
+    const d = await call(docPath());
+    if(!d.current) throw Error('尚无已发布版本');
+    $('manual').value = d.current;
+    $('file').value=''; $('parts').textContent='已载入 v'+d.active;
+  }
+  if (kind === 'openLib') {
+    library = validateLib(val('lib'));
+    $('library').value = library;
+    await render()
+  }
+  if (kind === 'openHandbook') {
+    const book = data.apps.find(t => t.tenant === app.tenant && t.app === 'aftercare-' + app.tenant);
+    if (book) await selectApp(book.app);
+    library = 'handbook';
+    await render()
+  }
+  if (kind === 'compareBook') await compareBook();
+  if (kind === 'retrieve') await debug();
+  if (kind === 'evaluate') await evaluate();
+  if (kind === 'docfault') {
+    tab = 4;
+    await render();
+    $('broken').checked = true
+  }
+  if (kind === 'upload') {
+    if (val('lib') !== library) throw Error('请先打开目标知识库');
+    if ($('file').files.length && !$('file').dataset.ready) throw Error('请先等待文件成功解析');
+    await call(docPath(), {
+      text: val('manual'),
+      fault: !!$('broken')?.checked
+    });
+    if ($('broken')) $('broken').checked = false;
+    await docs()
+  }
+  if (['replay', 'preview', 'publish','withdraw'].includes(kind)) {
+    if (kind === 'publish' && !confirm('该版本将对所有获授权的用户生效，确认发布吗？')) return;
+    const readers=[...document.querySelectorAll('[name=reader]:checked')].map(el=>el.value);
+    await call(docPath('/' + id + '/' + kind), kind==='preview'?{readers}:{});
+    await docs()
+  }
+  if (kind === 'back' || kind === 'next') {
+    if(kind==='next') cursors[page+1]=data.next_cursor;
+    page += kind === 'next' ? 1 : -1;
+    await refresh()
+  }
+  if (kind === 'reset') {
+    $('fault').value = 'none';
+    $('gap').value = 900;
+    $('ttft').value = 400;
+    $('timing').open = $('cache').checked = $('knowledge').checked = false;
+    clearChat();
+    tab = 1;
+    await refresh()
+  }
+  if (kind === 'reconcile') {
+    const s = await call('/lab/reconcile', {});
+    await refresh();
+    toast('核对 ' + s.checked + ' 笔，投递 ' + s.delivered + ' 条')
+  }
+  if (kind === 'race') {
+    const target = $('raceResult'),
+      body = {
+        model: val('model'),
+        messages: [{
+          role: 'user',
+          content: 'E17 ' + crypto.randomUUID()
+        }],
+        use_cache: true
+      };
+    target.textContent = '正在发送三笔不同业务键的请求…';
+    const replies = await Promise.all([1, 2, 3].map(() => call('/v1/chat/completions', body)));
+    const results = await Promise.all(replies.map(r => call('/v1/requests/' + r.id.slice(9))));
+    target.textContent = '业务操作 3 次，模型尝试 ' + results.reduce((a, r) => a + r.attempts.length, 0) +
+      ' 次，缓存命中 ' + results.filter(r => r.cache_hit).length + ' 次。'
+  }
+}
+async function change(el) {
+  notice('');
+  if (el.id === 'app') await selectApp(el.value);
+  if (el.id === 'company') {
+    company = el.value;
+    await render()
+  }
+  if (el.id === 'days' || el.id === 'state') {
+    if (el.id === 'days') days = Number(el.value);
+    else filter = el.value;
+    page = 1;
+    await refresh()
+  }
+  if (el.id === 'file' && el.files.length) {
+    const file = el.files[0],
+      fd = new FormData();
+    delete el.dataset.ready;
+    fd.append('file', file);
+    $('parts').textContent = '正在提取正文…';
+    try {
+      const result = await call('/lab/preview', fd);
+      if (!el.isConnected || el.files[0] !== file) return;
+      $('manual').value = result.text;
+      el.dataset.ready = '1';
+      $('parts').innerHTML = '<details><summary>原文件共 ' + result.total + ' 段 · 预览前 10 段</summary>' + result
+        .chunks.map(c => '<p>' + esc(c) + '</p>').join('') + '</details>'
+    } catch (e) {
+      if (el.isConnected) $('parts').textContent = '提取失败，请更换文件。';
+      throw e
+    }
+  }
+}
+document.addEventListener('change', e => change(e.target).catch(notice));
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-cmd]');
+  if (!b || b.disabled) return;
+  b.disabled = true;
+  try {
+    await action(b.dataset.cmd, b)
+  } catch (err) {
+    notice(err);
+    toast(err.message)
+  } finally {
+    b.disabled = false
+  }
+});
+
+function login() {
+  $('login').showModal()
+}
+$('identity').onclick = login;
+$('connect').onclick = async () => {
+  const old = admin;
+  admin = val('adminKey') || initial;
+  try {
+    await call('/lab/overview');
+    for (const bag of [creds, member])
+      for (const k of Object.keys(bag)) delete bag[k];
+    if (initial && admin === initial && !live) Object.assign(creds, demoKeys);
+    $('appKey').value = $('memberKey').value = $('adminKey').value = '';
+    $('authError').textContent = '';
+    $('app').innerHTML = '';
+    page = 1;
+    filter = '';
+    company = '';
+    clearChat();
+    $('question').value = '客户说机器显示 E17，帮我写两句话。';
+    $('login').close();
+    tab = 1;
+    await openConsole()
+  } catch (e) {
+    admin = old;
+    $('authError').textContent = e.message;
+    login()
+  }
+};
+if (live) {
+  $('deskLink').hidden = true;
+  $('timing').hidden = $('fault').parentElement.hidden = true;
+  $('mode').classList.add('warn');
+  $('env').textContent = '真实服务 · 调用可能产生费用';
+  for (const k of Object.keys(creds)) delete creds[k]
+}
+window.addEventListener('hashchange',()=>{
+  if(!admin)return;
+  activeCase='';focusedRun='';
+  tab=location.hash==='#incidents'?9:location.hash==='#runs'?8:1;
+  refresh().catch(notice);
+});
+if (!admin) login();
+else openConsole().catch(notice);
+</script>
+</body></html>

@@ -17,11 +17,11 @@ app = FastAPI(title="聊天服务实验")
 pool = UpstreamConnectionPool(max_size=3)
 
 
-# @app.get 把 GET /ping 交给 ping。乙既不调用模型，也不借上游连接。
+# @app.get 把 GET /ping 交给 ping。李四既不调用模型，也不借上游连接。
 # 这条日志表示处理函数开始执行。浏览器发出请求的时间要到页面上看。
 @app.get("/ping")
 async def ping() -> dict[str, str]:
-    print("[乙] 进入 ping()")
+    print("[李四] 进入 ping()")
     return {"message": "pong"}
 
 
@@ -35,17 +35,17 @@ async def chat(
     # 不传 wait 就跳过模拟延迟，页面上的「读完回答」走这条路径。
     # 把延迟放在借连接之前，单独观察等待方式对另一个请求的影响。
     if wait != "none":
-        print(f"[甲] 开始等待（{wait}）")
+        print(f"[张三] 开始等待（{wait}）")
 
     if wait == "blocking":
-        # 故意阻塞运行事件循环的线程，观察乙的日志出现在哪一行。
+        # 故意阻塞运行事件循环的线程，观察李四的日志出现在哪一行。
         time.sleep(1.5)
     elif wait == "async":
-        # 只暂停甲的任务，让事件循环有机会处理乙的请求。
+        # 只暂停张三的任务，让事件循环有机会处理李四的请求。
         await asyncio.sleep(1.5)
 
     if wait != "none":
-        print("[甲] 等待结束")
+        print("[张三] 等待结束")
 
     # 每次进入函数都创建一个空列表，只装这次请求读到的文字。
     chunks: list[str] = []

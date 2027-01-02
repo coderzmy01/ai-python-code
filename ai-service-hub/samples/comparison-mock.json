@@ -1,0 +1,770 @@
+{
+  "mode": "mock",
+  "created": "2026-12-29T01:49:41.726127+00:00",
+  "concurrent": 8,
+  "rounds": 3,
+  "groups": [
+    {
+      "title": "单名额",
+      "slots": 1,
+      "cache": false,
+      "n": 24,
+      "attempts": 24,
+      "hits": 0,
+      "cost": 768,
+      "p50": 1522.5,
+      "p95": 2700,
+      "max_queue": 2344.3,
+      "records": [
+        {
+          "rid": "3e75f2b47fe04100b008d2cc27714f63",
+          "elapsed": 358,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 0.5,
+          "merge": null
+        },
+        {
+          "rid": "f223659fad7146e5a88d65161233a1ca",
+          "elapsed": 2041,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 1685.5,
+          "merge": null
+        },
+        {
+          "rid": "e285d7b01c68428da4ac18503e46439c",
+          "elapsed": 2373,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 2013.7,
+          "merge": null
+        },
+        {
+          "rid": "85864f18c4634d12b8f0f3dde2daeb5b",
+          "elapsed": 1362,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 1010.1,
+          "merge": null
+        },
+        {
+          "rid": "9f9ec6ccb585476eb437eeafb8f9ae7b",
+          "elapsed": 1699,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 1343.5,
+          "merge": null
+        },
+        {
+          "rid": "fa2bc03265fa4f3a8953ea5aae4ff325",
+          "elapsed": 1024,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 676.2,
+          "merge": null
+        },
+        {
+          "rid": "6975d592d77f4a4ba6d809c686cb01e9",
+          "elapsed": 2708,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 2344.3,
+          "merge": null
+        },
+        {
+          "rid": "e9a22288437248fd84c5d3732b2ceb10",
+          "elapsed": 682,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 336.6,
+          "merge": null
+        },
+        {
+          "rid": "b5486136101742c2b48a481d3c034e51",
+          "elapsed": 1033,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 668.8,
+          "merge": null
+        },
+        {
+          "rid": "21ca4e217d2d433f80a1cdf771c33b13",
+          "elapsed": 687,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 337.6,
+          "merge": null
+        },
+        {
+          "rid": "122f8692f3ce4af28fc98bc31e8e9b49",
+          "elapsed": 1694,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 1338.7,
+          "merge": null
+        },
+        {
+          "rid": "bf68de519d794c17a50d39842b4672be",
+          "elapsed": 351,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 0.4,
+          "merge": null
+        },
+        {
+          "rid": "7764446151a241d9a093f732cbeb42c0",
+          "elapsed": 2037,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 1677.3,
+          "merge": null
+        },
+        {
+          "rid": "b1419d71eeae4fa7991b5f11b5cf315f",
+          "elapsed": 1355,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 1003.5,
+          "merge": null
+        },
+        {
+          "rid": "9f4a19a2b6a2496c82201664314263a2",
+          "elapsed": 2359,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 2005.3,
+          "merge": null
+        },
+        {
+          "rid": "eb14f6c8b12740978fe0961cd569ea2c",
+          "elapsed": 2700,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 2342.1,
+          "merge": null
+        },
+        {
+          "rid": "ce32eb25213f410cb06f75b2d22525cb",
+          "elapsed": 1354,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 1001.8,
+          "merge": null
+        },
+        {
+          "rid": "b102a755aa794164828fb58fa18b8a02",
+          "elapsed": 2016,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 1663.1,
+          "merge": null
+        },
+        {
+          "rid": "6ef3f84dd5cb4160b1d269450d5498a4",
+          "elapsed": 2357,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 1998.4,
+          "merge": null
+        },
+        {
+          "rid": "8d15a2958e984f5b8a04a93d8b06c7f2",
+          "elapsed": 691,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 339.2,
+          "merge": null
+        },
+        {
+          "rid": "2758c2932c57402f964f50e8ce61c5e0",
+          "elapsed": 353,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 0.5,
+          "merge": null
+        },
+        {
+          "rid": "b332c45456ce455d885d29dce3af3836",
+          "elapsed": 1683,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 1331.3,
+          "merge": null
+        },
+        {
+          "rid": "afc15b1fcf9044f68b59e851fc3a348b",
+          "elapsed": 1020,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 672.9,
+          "merge": null
+        },
+        {
+          "rid": "1a304e45f25e42cc8d963a93c27a7d2a",
+          "elapsed": 2693,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 2335.9,
+          "merge": null
+        }
+      ]
+    },
+    {
+      "title": "三个名额",
+      "slots": 3,
+      "cache": false,
+      "n": 24,
+      "attempts": 24,
+      "hits": 0,
+      "cost": 768,
+      "p50": 699.5,
+      "p95": 1063,
+      "max_queue": 683.4,
+      "records": [
+        {
+          "rid": "04ca7499ebab49ee85cf3e56b19abf3a",
+          "elapsed": 696,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 332.6,
+          "merge": null
+        },
+        {
+          "rid": "3601b89c4eaf48cb980ee2ecf12aaf7c",
+          "elapsed": 364,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 0.5,
+          "merge": null
+        },
+        {
+          "rid": "be97edb67c2a448fb9c455263b650c9c",
+          "elapsed": 361,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 0.8,
+          "merge": null
+        },
+        {
+          "rid": "48d6d3921df547c981762e1881761316",
+          "elapsed": 694,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 332.3,
+          "merge": null
+        },
+        {
+          "rid": "2225b98ca90d45228d4a89e0814c0dbe",
+          "elapsed": 729,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 330.2,
+          "merge": null
+        },
+        {
+          "rid": "61ca63f023d44eedbd41b476d3c0a6fa",
+          "elapsed": 364,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 0.8,
+          "merge": null
+        },
+        {
+          "rid": "69b26f23278841788ab45c6d1eb57a41",
+          "elapsed": 1029,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 667.7,
+          "merge": null
+        },
+        {
+          "rid": "0c12e1be7af74c27951094a278a88fb8",
+          "elapsed": 1025,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 661.4,
+          "merge": null
+        },
+        {
+          "rid": "bc78d053049c4422aca600e4d585cf87",
+          "elapsed": 701,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 332.1,
+          "merge": null
+        },
+        {
+          "rid": "e1d94dbba0d84ce68e4720842889fc4b",
+          "elapsed": 702,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 334.9,
+          "merge": null
+        },
+        {
+          "rid": "ea5d5b78de8b4d47a22cf29627a41bf9",
+          "elapsed": 361,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 0.6,
+          "merge": null
+        },
+        {
+          "rid": "39a9f40114cf4190b187e446266aeda1",
+          "elapsed": 1047,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 682.0,
+          "merge": null
+        },
+        {
+          "rid": "14debb8273f74791a617edb371293971",
+          "elapsed": 366,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 0.9,
+          "merge": null
+        },
+        {
+          "rid": "73b2cb56674f4c16ba5dae40fed65e52",
+          "elapsed": 698,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 335.6,
+          "merge": null
+        },
+        {
+          "rid": "a915cc4695174572b336304ddcd05b22",
+          "elapsed": 1046,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 683.4,
+          "merge": null
+        },
+        {
+          "rid": "1965cdef1f924c5593a8f3499d9f5e91",
+          "elapsed": 365,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 0.8,
+          "merge": null
+        },
+        {
+          "rid": "608a524115aa4e038e21e12cc8c8fc20",
+          "elapsed": 387,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 1.0,
+          "merge": null
+        },
+        {
+          "rid": "6a4cd06f657c410bb14bba59253b9940",
+          "elapsed": 394,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 0.5,
+          "merge": null
+        },
+        {
+          "rid": "ef13365e671c42d78b6bc8c0be1f4fa7",
+          "elapsed": 723,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 339.3,
+          "merge": null
+        },
+        {
+          "rid": "1909f4a950ac485cbb4715d61048465d",
+          "elapsed": 392,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 0.8,
+          "merge": null
+        },
+        {
+          "rid": "60fcab327b6045cc90f628ffdd47e0c7",
+          "elapsed": 1063,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 665.3,
+          "merge": null
+        },
+        {
+          "rid": "18aaa8bc4aa841d0b5f50577f6cc3c16",
+          "elapsed": 730,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 339.6,
+          "merge": null
+        },
+        {
+          "rid": "43da8ec4e29344f0b0c2dd1fa1a50536",
+          "elapsed": 1063,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 667.0,
+          "merge": null
+        },
+        {
+          "rid": "d3a60997ea6145d0863b0dd3064c512d",
+          "elapsed": 727,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 339.2,
+          "merge": null
+        }
+      ]
+    },
+    {
+      "title": "三个名额与合并回源",
+      "slots": 3,
+      "cache": true,
+      "n": 24,
+      "attempts": 3,
+      "hits": 21,
+      "cost": 96,
+      "p50": 421.5,
+      "p95": 435,
+      "max_queue": 0.8,
+      "records": [
+        {
+          "rid": "347f7668d91a4852ab7934c06e9b7f6f",
+          "elapsed": 422,
+          "turn": 1,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 366.3
+        },
+        {
+          "rid": "9af438fd916b48bbb2e287c443a188d8",
+          "elapsed": 422,
+          "turn": 1,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 367.5
+        },
+        {
+          "rid": "5edff2e5f0414f8ead9f6b34873a75a0",
+          "elapsed": 422,
+          "turn": 1,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 367.4
+        },
+        {
+          "rid": "646fb0c04f3c441684f25979ab08e96b",
+          "elapsed": 414,
+          "turn": 1,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 366.0
+        },
+        {
+          "rid": "59da1b7481594417961152ed4a2ef37e",
+          "elapsed": 349,
+          "turn": 1,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 0.8,
+          "merge": 2.1
+        },
+        {
+          "rid": "36176eb077e140afb511ed3cb514acdd",
+          "elapsed": 407,
+          "turn": 1,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 366.6
+        },
+        {
+          "rid": "74668e28709b4845bbde2ecb89308a86",
+          "elapsed": 410,
+          "turn": 1,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 365.1
+        },
+        {
+          "rid": "371bef4b7cde486e8253d131d5b7e797",
+          "elapsed": 415,
+          "turn": 1,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 365.3
+        },
+        {
+          "rid": "9654f3c09ba44a65956b20395cb7e52d",
+          "elapsed": 343,
+          "turn": 2,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 0.3,
+          "merge": 1.2
+        },
+        {
+          "rid": "049391481dba4e588a9677b5ed36a4f6",
+          "elapsed": 431,
+          "turn": 2,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 382.7
+        },
+        {
+          "rid": "a14e563fb91d4d598a3800e9df9674e1",
+          "elapsed": 434,
+          "turn": 2,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 379.4
+        },
+        {
+          "rid": "b840155bd16f45ea92a191c42778092e",
+          "elapsed": 424,
+          "turn": 2,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 381.4
+        },
+        {
+          "rid": "6eb79e5b916e434e88fdb1281c6759f8",
+          "elapsed": 436,
+          "turn": 2,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 380.5
+        },
+        {
+          "rid": "bdb230826e3b4e15900f4e516a9076b4",
+          "elapsed": 435,
+          "turn": 2,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 381.8
+        },
+        {
+          "rid": "f66f28327b164642a48f35ddd0ab427e",
+          "elapsed": 425,
+          "turn": 2,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 380.5
+        },
+        {
+          "rid": "f47cd6f3d556495bb7403517ea5f904f",
+          "elapsed": 427,
+          "turn": 2,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 380.9
+        },
+        {
+          "rid": "1d886475e4f04b9ca7bc77df70d95721",
+          "elapsed": 412,
+          "turn": 3,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 372.6
+        },
+        {
+          "rid": "23b2f08911974f46a03f5c3293c14b4b",
+          "elapsed": 418,
+          "turn": 3,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 367.5
+        },
+        {
+          "rid": "8920a8d0424a44e5a89c93705b8d25cd",
+          "elapsed": 342,
+          "turn": 3,
+          "attempts": 1,
+          "cached": false,
+          "cost": 32,
+          "wait": 0.4,
+          "merge": 1.2
+        },
+        {
+          "rid": "55daad536f5e470da474c45afbc7e3a5",
+          "elapsed": 420,
+          "turn": 3,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 372.5
+        },
+        {
+          "rid": "dabf9202aaef4009aac8425981eaea26",
+          "elapsed": 429,
+          "turn": 3,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 369.9
+        },
+        {
+          "rid": "93087856c8df477e8edb9cc1829e2aa2",
+          "elapsed": 428,
+          "turn": 3,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 367.0
+        },
+        {
+          "rid": "458b928e54414a24b2dcce651ccecea0",
+          "elapsed": 421,
+          "turn": 3,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 369.3
+        },
+        {
+          "rid": "7212f40e61be450b8cbc1223e12d30a2",
+          "elapsed": 412,
+          "turn": 3,
+          "attempts": 0,
+          "cached": true,
+          "cost": 0,
+          "wait": null,
+          "merge": 367.9
+        }
+      ]
+    }
+  ]
+}

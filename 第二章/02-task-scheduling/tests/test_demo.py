@@ -27,7 +27,7 @@ def test_same_results(case: str) -> None:
     assert entries[-1].chat_state == "CORO_CLOSED"
 
 
-# 反例一。甲确实停过，但主任务直到甲结束后才调用 ping()。
+# 反例一。张三的聊天协程暂停过，但主任务要等它结束后才调用 ping()。
 def test_serial_starts_ping_too_late() -> None:
     entries = run_case("serial")
     steps = [entry.message for entry in entries]
@@ -39,7 +39,7 @@ def test_serial_starts_ping_too_late() -> None:
     assert ping.chat_state == "CORO_CLOSED"
 
 
-# 正例。把乙的第一行放在甲的两行之间，防止回归成两个顺序调用。
+# 正例。确认李四进入 ping() 时，张三的聊天协程还在等订单。
 def test_ping_during_lookup() -> None:
     entries = run_case("pending")
     steps = [entry.message for entry in entries]
@@ -47,12 +47,12 @@ def test_ping_during_lookup() -> None:
     ping = steps.index("进入 ping()")
     end = steps.index("拿到订单 A1024")
     assert start < ping < end
-    assert entries[start].source == "甲"
-    assert entries[ping].source == "乙"
+    assert entries[start].source == "张三"
+    assert entries[ping].source == "李四"
     assert entries[ping].chat_state == "CORO_SUSPENDED"
 
 
-# 同一个 chat() 从暂停到恢复。通知回调执行完 set() 时，甲还没接着跑。
+# 同一个 chat() 从暂停到恢复。回调刚执行完 set() 时，张三的聊天协程还没恢复。
 def test_notification_does_not_run_chat_inline() -> None:
     entries = run_case("pending")
     steps = [entry.message for entry in entries]
@@ -62,11 +62,11 @@ def test_notification_does_not_run_chat_inline() -> None:
     assert entries[notify].source == "回调"
     assert entries[notify].chat_state == "CORO_SUSPENDED"
     assert entries[resume].chat_state == "CORO_RUNNING"
-    assert entries[resume].source == "甲"
+    assert entries[resume].source == "张三"
     assert steps.count("开始查订单") == 1
 
 
-# 反例二。乙已经排好，甲也执行了 wait()，但这次等的是已有的结果。
+# 反例二。李四的任务已排队，但张三调用 wait() 时，订单就绪了。
 def test_ready_order_returns_without_suspending() -> None:
     entries = run_case("ready")
     steps = [entry.message for entry in entries]
@@ -74,10 +74,10 @@ def test_ready_order_returns_without_suspending() -> None:
     assert "已执行 ready.set()" not in steps  # 无需再安排订单返回的回调
     assert steps.index("wait() 返回") < steps.index("拿到订单 A1024")
     assert steps.index("拿到订单 A1024") < steps.index("进入 ping()")
-    assert entries[steps.index("进入 ping()")].source == "乙"
+    assert entries[steps.index("进入 ping()")].source == "李四"
 
 
-# 加上模型等待以后，只看谁先结束就分不清乙到底在哪一段得到了机会。
+# 加上模型等待以后，还要区分李四进入 ping() 时，张三在等订单还是等模型。
 def test_ping_during_model_wait_only() -> None:
     entries = run_case("mixed")
     steps = [entry.message for entry in entries]

@@ -1,0 +1,16 @@
+业务编号 6da51d049f7044abbb363e6cb0efc360
+您好，请问您的设备型号是什么？
+麻烦您再拍一张显示 E17 的照片发给我。
+primary 完成
+completed settled 本次结算 32 积分
+业务编号 6a046959b6bc426aa9c5724ee627fc42
+您好，请问您的设备型号是什么？
+麻烦您再拍一张显示 E17 的照片发给我。
+primary 拒绝 500
+backup 完成
+completed settled 本次结算 64 积分
+业务编号 66adf1eca4284c5b8550c60f483b9d53
+您好，请问您的设备型号是什么？
+上游中断，回答未完成
+primary 流中断
+upstream_error pending_reconcile 缺少用量，等待核对

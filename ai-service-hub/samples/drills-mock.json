@@ -1,0 +1,23 @@
+{
+  "LLM_MODE": "mock",
+  "clock": "主动推进派发及冻结截止时间",
+  "gateway": {
+    "before_send": "released",
+    "after_send": "pending_reconcile",
+    "held_after_confirmation": 0
+  },
+  "worker": {
+    "deliveries": 2,
+    "status": "ready"
+  },
+  "postgres": {
+    "cost": 32,
+    "audit_recovered": true,
+    "settlements": 1
+  },
+  "redis": {
+    "http": 503,
+    "new_bills": 0,
+    "resumed": true
+  }
+}

@@ -17,7 +17,7 @@ async def main(case: str) -> Timeline:
     if case in ("ready", "mixed"):
         ready.set()
 
-    # 甲问能否换货。前三轮查到订单就结束，最后一轮再等模型回答。
+    # 张三问能否换货。前三轮查到订单就结束，最后一轮再等模型回答。
     async def chat() -> str:
         log("开始查订单")
         order = await get_order()
@@ -29,7 +29,7 @@ async def main(case: str) -> Timeline:
             return reply
         return order
 
-    # 乙只做健康检查。记在第一行，便于判断事件循环何时开始执行它。
+    # 李四只做健康检查。记在第一行，便于判断事件循环何时开始执行它。
     async def ping() -> str:
         log("进入 ping()")
         return "pong"
@@ -37,19 +37,19 @@ async def main(case: str) -> Timeline:
     # 操作同一个 Event。订单还没到就安排一次通知，已经到了就直接读。
     async def get_order() -> str:
         if not ready.is_set():
-            # 在下一轮事件循环模拟订单返回。即使删掉乙，甲也能拿到订单。
+            # 在下一轮事件循环模拟订单返回。即使李四不发请求，张三也能拿到订单。
             asyncio.get_running_loop().call_soon(deliver_order)
         log(f"调用 wait() 前 ready={ready.is_set()}")
         await ready.wait()
         log("wait() 返回")
         return "A1024"
 
-    # set() 唤醒正在等待的甲。紧接着记一次，看看此时 chat() 有没有恢复。
+    # set() 唤醒张三的聊天任务。紧接着记一次，看看此时 chat() 有没有恢复。
     def deliver_order() -> None:
         ready.set()
         log("已执行 ready.set()")
 
-    # 每行都记录同一个 chat 协程的状态，哪怕当时执行的是乙或订单回调。
+    # 每行都记录同一个 chat 协程的状态，即使此时执行的是 ping() 或订单回调。
     def log(message: str) -> None:
         timeline.record(message, inspect.getcoroutinestate(job))
 
@@ -58,14 +58,14 @@ async def main(case: str) -> Timeline:
     log("已调用 chat()")
 
     if case == "serial":
-        # 主任务先等甲结束，再调用 ping()。甲暂停时，乙还没开始排队。
+        # 主任务先等张三的聊天任务结束，再调用李四的 ping()。
         result = await job
         pong = await ping()
     else:
         # 创建两个任务以后再等结果，用任务名区分日志来自谁。
-        a = asyncio.create_task(job, name="甲")
-        b = asyncio.create_task(ping(), name="乙")
-        log("已创建甲、乙两个任务")
+        a = asyncio.create_task(job, name="张三")
+        b = asyncio.create_task(ping(), name="李四")
+        log("已为张三和李四创建任务")
         result = await a
         pong = await b
 

@@ -1,0 +1,319 @@
+{
+  "LLM_MODE": "mock",
+  "records": [
+    {
+      "app": "support",
+      "rid": "7b812682f72247099b164065e936222f",
+      "cost": 32,
+      "rate": 1,
+      "sent": true,
+      "fault": "none",
+      "model": "smart-chat",
+      "state": "settled",
+      "answer": "您好，请问您的设备型号是什么？\n麻烦您再拍一张显示 E17 的照片发给我。",
+      "tenant": "a",
+      "thread": "",
+      "tokens": 32,
+      "created": 1798440794,
+      "sources": [],
+      "ttft_ms": 459,
+      "version": 0,
+      "attempts": [
+        {
+          "model": "primary",
+          "result": "完成"
+        }
+      ],
+      "question": "客户说机器显示 E17，帮我写两句话。",
+      "reserved": 256,
+      "cache_hit": false,
+      "elapsed_ms": 1367,
+      "end_reason": "completed",
+      "usage_source": "provider",
+      "settlements": 1,
+      "audit": [
+        {
+          "eid": "7b812682f72247099b164065e936222f-settled",
+          "delivered": 1
+        }
+      ]
+    },
+    {
+      "app": "support",
+      "rid": "7b95e1b5e7874d9f8672d1e472cc872a",
+      "cost": 64,
+      "rate": 2,
+      "sent": true,
+      "fault": "500",
+      "model": "smart-chat",
+      "state": "settled",
+      "answer": "您好，请问您的设备型号是什么？\n麻烦您再拍一张显示 E17 的照片发给我。",
+      "tenant": "a",
+      "thread": "",
+      "tokens": 32,
+      "created": 1798440797,
+      "sources": [],
+      "ttft_ms": 411,
+      "version": 0,
+      "attempts": [
+        {
+          "model": "primary",
+          "result": "拒绝 500"
+        },
+        {
+          "model": "backup",
+          "result": "完成"
+        }
+      ],
+      "question": "客户说机器显示 E17，帮我写两句话。",
+      "reserved": 256,
+      "cache_hit": false,
+      "elapsed_ms": 1316,
+      "end_reason": "completed",
+      "usage_source": "provider",
+      "settlements": 1,
+      "audit": [
+        {
+          "eid": "7b95e1b5e7874d9f8672d1e472cc872a-settled",
+          "delivered": 1
+        }
+      ]
+    },
+    {
+      "app": "support",
+      "rid": "ac64cbd6f4094f858dc375c89535fdc4",
+      "cost": 0,
+      "rate": 1,
+      "sent": true,
+      "fault": "interrupt",
+      "model": "smart-chat",
+      "state": "pending_reconcile",
+      "answer": "您好，请问您的设备型号是什么？",
+      "tenant": "a",
+      "thread": "",
+      "tokens": null,
+      "created": 1798440799,
+      "sources": [],
+      "ttft_ms": 409,
+      "version": 0,
+      "attempts": [
+        {
+          "model": "primary",
+          "result": "流中断"
+        }
+      ],
+      "question": "客户说机器显示 E17，帮我写两句话。",
+      "reserved": 256,
+      "cache_hit": false,
+      "elapsed_ms": 1316,
+      "end_reason": "upstream_error",
+      "usage_source": "unknown",
+      "settlements": 0,
+      "audit": [
+        {
+          "eid": "ac64cbd6f4094f858dc375c89535fdc4-pending_reconcile",
+          "delivered": 1
+        }
+      ]
+    },
+    {
+      "app": "support",
+      "rid": "0567096d8594496485f458201f13d36b",
+      "cost": 0,
+      "rate": 1,
+      "sent": true,
+      "fault": "none",
+      "model": "smart-chat",
+      "state": "pending_reconcile",
+      "answer": "您好，请问您的设备型号是什么？",
+      "tenant": "a",
+      "thread": "",
+      "tokens": null,
+      "created": 1798440801,
+      "sources": [],
+      "ttft_ms": 413,
+      "version": 0,
+      "attempts": [
+        {
+          "model": "primary",
+          "result": "客户端断开"
+        }
+      ],
+      "question": "客户说机器显示 E17，帮我写两句话。",
+      "reserved": 256,
+      "cache_hit": false,
+      "elapsed_ms": 808,
+      "end_reason": "client_aborted",
+      "usage_source": "unknown",
+      "settlements": 0,
+      "audit": [
+        {
+          "eid": "0567096d8594496485f458201f13d36b-pending_reconcile",
+          "delivered": 1
+        }
+      ]
+    }
+  ],
+  "after": [
+    {
+      "app": "support",
+      "rid": "7b812682f72247099b164065e936222f",
+      "cost": 32,
+      "rate": 1,
+      "sent": true,
+      "fault": "none",
+      "model": "smart-chat",
+      "state": "settled",
+      "answer": "您好，请问您的设备型号是什么？\n麻烦您再拍一张显示 E17 的照片发给我。",
+      "tenant": "a",
+      "thread": "",
+      "tokens": 32,
+      "created": 1798440794,
+      "sources": [],
+      "ttft_ms": 459,
+      "version": 0,
+      "attempts": [
+        {
+          "model": "primary",
+          "result": "完成"
+        }
+      ],
+      "question": "客户说机器显示 E17，帮我写两句话。",
+      "reserved": 256,
+      "cache_hit": false,
+      "elapsed_ms": 1367,
+      "end_reason": "completed",
+      "usage_source": "provider",
+      "settlements": 1,
+      "audit": [
+        {
+          "eid": "7b812682f72247099b164065e936222f-settled",
+          "delivered": 1
+        }
+      ]
+    },
+    {
+      "app": "support",
+      "rid": "7b95e1b5e7874d9f8672d1e472cc872a",
+      "cost": 64,
+      "rate": 2,
+      "sent": true,
+      "fault": "500",
+      "model": "smart-chat",
+      "state": "settled",
+      "answer": "您好，请问您的设备型号是什么？\n麻烦您再拍一张显示 E17 的照片发给我。",
+      "tenant": "a",
+      "thread": "",
+      "tokens": 32,
+      "created": 1798440797,
+      "sources": [],
+      "ttft_ms": 411,
+      "version": 0,
+      "attempts": [
+        {
+          "model": "primary",
+          "result": "拒绝 500"
+        },
+        {
+          "model": "backup",
+          "result": "完成"
+        }
+      ],
+      "question": "客户说机器显示 E17，帮我写两句话。",
+      "reserved": 256,
+      "cache_hit": false,
+      "elapsed_ms": 1316,
+      "end_reason": "completed",
+      "usage_source": "provider",
+      "settlements": 1,
+      "audit": [
+        {
+          "eid": "7b95e1b5e7874d9f8672d1e472cc872a-settled",
+          "delivered": 1
+        }
+      ]
+    },
+    {
+      "app": "support",
+      "rid": "ac64cbd6f4094f858dc375c89535fdc4",
+      "cost": 18,
+      "rate": 1,
+      "sent": true,
+      "fault": "interrupt",
+      "model": "smart-chat",
+      "state": "settled",
+      "answer": "您好，请问您的设备型号是什么？",
+      "tenant": "a",
+      "thread": "",
+      "tokens": 18,
+      "created": 1798440799,
+      "sources": [],
+      "ttft_ms": 409,
+      "version": 0,
+      "attempts": [
+        {
+          "model": "primary",
+          "result": "流中断"
+        }
+      ],
+      "question": "客户说机器显示 E17，帮我写两句话。",
+      "reserved": 256,
+      "cache_hit": false,
+      "elapsed_ms": 1316,
+      "end_reason": "upstream_error",
+      "usage_source": "receipt",
+      "settlements": 1,
+      "audit": [
+        {
+          "eid": "ac64cbd6f4094f858dc375c89535fdc4-pending_reconcile",
+          "delivered": 1
+        },
+        {
+          "eid": "ac64cbd6f4094f858dc375c89535fdc4-settled",
+          "delivered": 1
+        }
+      ]
+    },
+    {
+      "app": "support",
+      "rid": "0567096d8594496485f458201f13d36b",
+      "cost": 18,
+      "rate": 1,
+      "sent": true,
+      "fault": "none",
+      "model": "smart-chat",
+      "state": "settled",
+      "answer": "您好，请问您的设备型号是什么？",
+      "tenant": "a",
+      "thread": "",
+      "tokens": 18,
+      "created": 1798440801,
+      "sources": [],
+      "ttft_ms": 413,
+      "version": 0,
+      "attempts": [
+        {
+          "model": "primary",
+          "result": "客户端断开"
+        }
+      ],
+      "question": "客户说机器显示 E17，帮我写两句话。",
+      "reserved": 256,
+      "cache_hit": false,
+      "elapsed_ms": 808,
+      "end_reason": "client_aborted",
+      "usage_source": "receipt",
+      "settlements": 1,
+      "audit": [
+        {
+          "eid": "0567096d8594496485f458201f13d36b-pending_reconcile",
+          "delivered": 1
+        },
+        {
+          "eid": "0567096d8594496485f458201f13d36b-settled",
+          "delivered": 1
+        }
+      ]
+    }
+  ]
+}

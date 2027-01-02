@@ -5,7 +5,7 @@ from collections.abc import Generator
 from pr_review.models import Chunk, Metadata, TokenUsage, UsageParser
 
 # demo.py 和测试直接引用这两个问题。换供应商时，同一个问题仍会拿到相同的文字。
-SHIPPING = "甲公司的快递单号是多少？"
+SHIPPING = "张三的快递单号是多少？"
 INVOICE = "电子发票怎么开？"
 # 传入这个特殊值，模拟供应商已经给了单号，读取下一段时却报错。
 FAIL = "模拟首段后报错"
@@ -20,8 +20,8 @@ class UpstreamError(RuntimeError):
 def reply_parts(prompt: str) -> tuple[str, str, str]:
     # 正常查件和模拟报错共用这份回答，两种情况下读到的第一段都包含单号。
     if prompt in (SHIPPING, FAIL):
-        return ("甲公司的快递单号是 A1024。", "包裹已发出，", "请留意签收。")
-    # 乙的 3 段话都只讲开票。排查时，可以和 chat() 最终返回的文字逐段对照。
+        return ("张三的快递单号是 A1024。", "包裹已发出，", "请留意签收。")
+    # 李四的 3 段话都只讲开票。排查时，可以和 chat() 最终返回的文字逐段对照。
     if prompt == INVOICE:
         return ("打开订单详情，", "点击申请开票，", "填写发票抬头。")
     # 传了其他问题直接报错，避免把拼错的测试输入当成一次正常的模型回答。

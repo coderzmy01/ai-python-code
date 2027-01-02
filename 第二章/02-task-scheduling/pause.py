@@ -5,7 +5,7 @@ import inspect
 import os
 
 
-# 甲发来一条消息。用上一节的异步等待模拟模型还没回复。
+# 张三发来一条消息。用上一节的异步等待模拟模型还没回复。
 async def chat() -> None:
     question = "我这笔订单能换货吗？"
     print("开始处理", question)
@@ -23,7 +23,7 @@ async def main() -> None:
     def observe() -> None:
         print("观察时", inspect.getcoroutinestate(job))
 
-    # 把函数本身交给事件循环，约 0.2 秒后回来看一眼甲。
+    # 把函数本身交给事件循环，约 0.2 秒后检查张三的聊天协程处于什么状态。
     loop = asyncio.get_running_loop()
     loop.call_later(0.2, observe)
 

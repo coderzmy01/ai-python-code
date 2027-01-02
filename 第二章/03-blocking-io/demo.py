@@ -22,27 +22,27 @@ from local_servers import (
 from trace_log import Trace
 
 
-# 甲单独占用一个客户端，乙发请求不必等甲归还连接。
+# 张三单独占用一个客户端，李四发请求不必等张三归还连接。
 def ask(client: httpx.Client, trace: Trace) -> None:
     trace.record("chat.send")
     response = client.post("/chat", params={"order_id": ORDER_ID, "question": QUESTION})
     trace.record("chat.done")
     response.raise_for_status()
     if response.json() != {"order": ORDER, "reply": REPLY}:
-        raise ValueError("甲收到的订单或回答与预期不符")
+        raise ValueError("张三收到的订单或回答与预期不符")
 
 
-# 乙在同一客户端上依次做三次探测。计时包括进入路由之前的等待。
+# 李四在同一客户端上依次做三次探测。计时包括进入路由之前的等待。
 def ping(client: httpx.Client, probe: str, trace: Trace) -> None:
     trace.record(f"{probe}.send")
     response = client.get("/ping", params={"probe": probe})
     trace.record(f"{probe}.done")
     response.raise_for_status()
     if response.json() != {"message": "pong"}:
-        raise ValueError("乙未收到 pong")
+        raise ValueError("李四未收到 pong")
 
 
-# 等模拟上游确认收到甲的请求。再等一小段时间，让乙落在该次等待的中间。
+# 等模拟上游确认收到张三的请求。稍等片刻，让李四在张三等响应时发出请求。
 def wait_for_phase(received: Event, offset: float) -> None:
     if not received.wait(timeout=8):
         raise RuntimeError("模拟上游没有收到请求，请检查聊天服务日志")
@@ -67,7 +67,7 @@ def run(
             httpx.Client(base_url=base, timeout=10, trust_env=False) as b,
             ThreadPoolExecutor(max_workers=1) as sender,
         ):
-            # 先建立连接，再测乙单独访问的耗时。后面仍复用乙的连接。
+            # 先建立连接，再测李四单独访问的耗时。后面仍复用李四的连接。
             ping(b, "warmup", trace)
             ping(b, "alone", trace)
             chat = sender.submit(ask, a, trace)
@@ -92,24 +92,24 @@ def run(
     return trace
 
 
-# 左侧统一以甲发出请求为零点。客户端耗时与服务端各段耗时分开计算。
+# 左侧统一以张三发出请求为零点。客户端耗时与服务端各段耗时分开计算。
 def show(trace: Trace, debug: bool) -> None:
     print(f"单独访问 /ping：{trace.ms('alone.send', 'alone.done'):.1f} ms")
     client = {
-        "chat.send": "[甲] 发出 /chat",
-        "first.send": "[乙1] 发出 /ping",
-        "first.done": "[乙1] 收到 pong",
-        "second.send": "[乙2] 发出 /ping",
-        "second.done": "[乙2] 收到 pong",
-        "chat.done": "[甲] 收到回答",
+        "chat.send": "[张三] 发出 /chat",
+        "first.send": "[李四-1] 发出 /ping",
+        "first.done": "[李四-1] 收到 pong",
+        "second.send": "[李四-2] 发出 /ping",
+        "second.done": "[李四-2] 收到 pong",
+        "chat.done": "[张三] 收到回答",
     }
     server = {
         "order.start": "[服务端] 开始查订单",
         "order.end": "[服务端] 拿到订单",
         "model.start": "[服务端] 开始等模型",
         "model.end": "[服务端] 拿到模型回答",
-        "first.enter": "[服务端] 乙1 进入 ping()",
-        "second.enter": "[服务端] 乙2 进入 ping()",
+        "first.enter": "[服务端] 李四-1 进入 ping()",
+        "second.enter": "[服务端] 李四-2 进入 ping()",
     }
     if debug:
         mark = trace.marks["order.start"]
@@ -120,13 +120,13 @@ def show(trace: Trace, debug: bool) -> None:
     for event in trace.marks:
         if event in labels:
             print(f"{trace.ms('chat.send', event):7.1f} ms  {labels[event]}")
-    for name, label in (("first", "乙1"), ("second", "乙2"), ("chat", "甲")):
+    for name, label in (("first", "李四-1"), ("second", "李四-2"), ("chat", "张三")):
         duration = trace.ms(f"{name}.send", f"{name}.done")
         print(f"{label} 耗时 {duration:.1f} ms")
     if debug:
         print(f"查订单耗时 {trace.ms('order.start', 'order.end'):.1f} ms")
         print(f"等模型耗时 {trace.ms('model.start', 'model.end'):.1f} ms")
-        print("乙1 发出前，事件循环线程的调用栈（只看 app.py）")
+        print("李四-1 发出前，事件循环线程的调用栈（只看 app.py）")
         print("\n".join(trace.stack) or "这次采样没有执行到 app.py")
     print(f"已核对订单和回答：{ORDER} / {REPLY}")
 
